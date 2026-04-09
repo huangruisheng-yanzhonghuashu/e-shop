@@ -53,6 +53,17 @@
             <el-option label="近15天" value="15d" />
           </el-select>
         </el-form-item>
+        <el-form-item label="创建时间" prop="dateRange">
+          <el-date-picker
+            v-model="dateRange"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            value-format="YYYY-MM-DD"
+            style="width: 240px"
+          />
+        </el-form-item>
         <el-form-item>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
           <el-button type="primary" icon="Search" @click="handleQuery">筛选</el-button>
@@ -248,6 +259,7 @@ const open = ref(false);
 const detailOpen = ref(false);
 const detail = ref({});
 const increasePeriod = ref('3d');
+const dateRange = ref([]);
 
 const data = reactive({
   form: {},
@@ -283,7 +295,13 @@ function getList() {
     }
     delete params.minIncreaseRate;
   }
-  
+  // 添加日期范围参数
+  if (dateRange.value && dateRange.value.length === 2) {
+    params.params = params.params || {};
+    params.params.beginTime = dateRange.value[0];
+    params.params.endTime = dateRange.value[1];
+  }
+
   listProduct(params).then(response => {
     productList.value = response.rows;
     total.value = response.total;
@@ -327,7 +345,19 @@ function handleQuery() {
 function resetQuery() {
   proxy.resetForm("queryRef");
   increasePeriod.value = '3d';
+  initDefaultDateRange();
   handleQuery();
+}
+
+/** 初始化默认日期范围（最近三个月） */
+function initDefaultDateRange() {
+  const end = new Date();
+  const start = new Date();
+  start.setMonth(start.getMonth() - 3);
+  dateRange.value = [
+    start.toISOString().split('T')[0],
+    end.toISOString().split('T')[0]
+  ];
 }
 
 /** 多选框选中数据 */
@@ -410,6 +440,7 @@ function handleOpenLink(row) {
 
 getCategoryList();
 getPlatformList();
+initDefaultDateRange();
 getList();
 </script>
 

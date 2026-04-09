@@ -47,7 +47,7 @@
       <el-col :xs="24" :sm="12" :md="6">
         <div class="stat-card">
           <div class="stat-header">
-            <span class="stat-label">活跃店铺</span>
+            <span class="stat-label">活跃达人</span>
             <el-icon class="stat-icon"><Shop /></el-icon>
           </div>
           <div class="stat-value">0</div>

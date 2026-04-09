@@ -68,6 +68,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="status != null and status != ''">
                 and p.status = #{status}
             </if>
+            <if test="params.beginTime != null and params.beginTime != ''">
+                and p.create_time &gt;= #{params.beginTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and p.create_time &lt;= #{params.endTime}
+            </if>
             and p.del_flag = '0'
         </where>
         order by p.create_time desc
