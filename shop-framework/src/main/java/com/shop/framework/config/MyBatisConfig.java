@@ -6,17 +6,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import javax.sql.DataSource;
-import com.baomidou.mybatisplus.annotation.DbType;
-import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.handler.TenantLineHandler;
-import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
-import com.shop.common.utils.SecurityUtils;
-import com.shop.common.utils.StringUtils;
-import com.shop.common.utils.TenantContextHolder;
-import net.sf.jsqlparser.expression.Expression;
-import net.sf.jsqlparser.expression.LongValue;
-import net.sf.jsqlparser.expression.NullValue;
 import org.apache.ibatis.io.VFS;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
@@ -33,6 +22,7 @@ import org.springframework.core.type.classreading.CachingMetadataReaderFactory;
 import org.springframework.core.type.classreading.MetadataReader;
 import org.springframework.core.type.classreading.MetadataReaderFactory;
 import org.springframework.util.ClassUtils;
+import com.shop.common.utils.StringUtils;
 
 /**
  * Mybatis支持*匹配扫描包
@@ -138,44 +128,5 @@ public class MyBatisConfig
         sessionFactory.setMapperLocations(resolveMapperLocations(StringUtils.split(mapperLocations, ",")));
         sessionFactory.setConfigLocation(new DefaultResourceLoader().getResource(configLocation));
         return sessionFactory.getObject();
-    }
-
-    @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor()
-    {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-
-        interceptor.addInnerInterceptor(new TenantLineInnerInterceptor(new TenantLineHandler()
-        {
-            @Override
-            public Expression getTenantId()
-            {
-                Long tenantId = TenantContextHolder.getTenantId();
-                if (tenantId == null)
-                {
-                    return new NullValue();
-                }
-                return new LongValue(tenantId);
-            }
-
-            @Override
-            public String getTenantIdColumn()
-            {
-                return "tenant_id";
-            }
-
-            @Override
-            public boolean ignoreTable(String tableName)
-            {
-                return Arrays.asList(
-                        "sys_tenant",
-                        "sys_tenant_package"
-                ).contains(tableName);
-            }
-        }));
-
-        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
-
-        return interceptor;
     }
 }

@@ -27,11 +27,6 @@ public class LoginUser implements UserDetails
     private Long deptId;
 
     /**
-     * 租户ID
-     */
-    private Long tenantId;
-
-    /**
      * 用户唯一标识
      */
     private String token;
@@ -94,15 +89,6 @@ public class LoginUser implements UserDetails
         this.permissions = permissions;
     }
 
-    public LoginUser(Long userId, Long deptId, Long tenantId, SysUser user, Set<String> permissions)
-    {
-        this.userId = userId;
-        this.deptId = deptId;
-        this.tenantId = tenantId;
-        this.user = user;
-        this.permissions = permissions;
-    }
-
     public Long getUserId()
     {
         return userId;
@@ -121,16 +107,6 @@ public class LoginUser implements UserDetails
     public void setDeptId(Long deptId)
     {
         this.deptId = deptId;
-    }
-
-    public Long getTenantId()
-    {
-        return tenantId;
-    }
-
-    public void setTenantId(Long tenantId)
-    {
-        this.tenantId = tenantId;
     }
 
     public String getToken()

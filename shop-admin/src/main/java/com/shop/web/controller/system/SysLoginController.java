@@ -49,7 +49,7 @@ public class SysLoginController
 
     /**
      * 登录方法
-     *
+     * 
      * @param loginBody 登录信息
      * @return 结果
      */
@@ -57,19 +57,10 @@ public class SysLoginController
     public AjaxResult login(@RequestBody LoginBody loginBody)
     {
         AjaxResult ajax = AjaxResult.success();
-        // 设置租户上下文
-        if (StringUtils.isNotEmpty(loginBody.getTenantCode()))
-        {
-            // 这里可以根据 tenantCode 查询 tenantId 并设置
-            // 暂时使用默认值1
-            com.shop.common.utils.TenantContextHolder.setTenantId(1L);
-        }
         // 生成令牌
         String token = loginService.login(loginBody.getUsername(), loginBody.getPassword(), loginBody.getCode(),
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
-        // 返回租户ID
-        ajax.put("tenantId", 1);
         return ajax;
     }
 

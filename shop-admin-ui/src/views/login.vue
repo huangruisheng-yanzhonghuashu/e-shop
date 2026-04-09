@@ -2,17 +2,6 @@
   <div class="login">
     <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
       <h3 class="title">{{ title }}</h3>
-      <el-form-item prop="tenantCode">
-        <el-input
-          v-model="loginForm.tenantCode"
-          type="text"
-          size="large"
-          auto-complete="off"
-          placeholder="租户编码"
-        >
-          <template #prefix><svg-icon icon-class="office-building" class="el-input__icon input-icon" /></template>
-        </el-input>
-      </el-form-item>
       <el-form-item prop="username">
         <el-input
           v-model="loginForm.username"
@@ -90,7 +79,6 @@ const router = useRouter()
 const { proxy } = getCurrentInstance()
 
 const loginForm = ref({
-  tenantCode: "default",
   username: "admin",
   password: "admin123",
   rememberMe: false,

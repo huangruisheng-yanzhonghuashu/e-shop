@@ -25,15 +25,10 @@ const useUserStore = defineStore(
         const password = userInfo.password
         const code = userInfo.code
         const uuid = userInfo.uuid
-        const tenantCode = userInfo.tenantCode
         return new Promise((resolve, reject) => {
-          login(username, password, code, uuid, tenantCode).then(res => {
+          login(username, password, code, uuid).then(res => {
             setToken(res.token)
             this.token = res.token
-            // 保存租户ID到 localStorage
-            if (res.tenantId) {
-              localStorage.setItem('tenantId', res.tenantId)
-            }
             useLockStore().unlockScreen()
             resolve()
           }).catch(error => {
@@ -86,7 +81,6 @@ const useUserStore = defineStore(
             this.roles = []
             this.permissions = []
             removeToken()
-            localStorage.removeItem('tenantId')
             resolve()
           }).catch(error => {
             reject(error)
