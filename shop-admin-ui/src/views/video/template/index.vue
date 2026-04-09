@@ -294,28 +294,6 @@ function submitForm() {
   })
 }
 
-/** AI生成视频脚本 */
-function handleGenerateScript() {
-  if (!scriptProduct.value) {
-    proxy.$modal.msgError('请选择商品')
-    return
-  }
-  generating.value = true
-  setTimeout(() => {
-    generating.value = false
-    const productName = scriptProduct.value === '1' ? '智能降噪蓝牙耳机' : '便携折叠按摩椅'
-    templateList.value.unshift({
-      templateId: Date.now(),
-      templateName: `${productName}_AI脚本`,
-      category: 'ai',
-      script: `【爆款文案】🎉${productName}限时特惠！✨功能强大品质保证，现在下单立享优惠！🔥限量抢购中...【开场】吸引注意 → 【介绍】产品亮点 → 【证明】用户好评 → 【转化】立即购买`,
-      createTime: new Date().toISOString()
-    })
-    total.value = templateList.value.length
-    proxy.$modal.msgSuccess('视频脚本生成成功')
-  }, 2000)
-}
-
 /** 删除按钮操作 */
 function handleDelete(row) {
   const templateIds = row.templateId || ids.value
@@ -368,46 +346,6 @@ getList()
       font-size: 14px;
       color: #909399;
       margin: 0;
-    }
-  }
-}
-
-.ai-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-
-  .ai-card-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 16px;
-
-    .ai-icon {
-      font-size: 18px;
-      color: #67C23A;
-    }
-
-    .ai-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #303133;
-    }
-  }
-
-  .ai-content {
-    .input-label {
-      font-size: 14px;
-      color: #606266;
-      margin-bottom: 8px;
-    }
-
-    .generate-btn {
-      width: 100%;
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
   }
 }

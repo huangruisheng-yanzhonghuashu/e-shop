@@ -9,27 +9,49 @@
       <el-button type="primary" icon="Plus" @click="handleAdd" v-hasPermi="['video:material:add']">添加素材</el-button>
     </div>
 
-    <!-- AI分镜素材生成卡片 -->
-    <el-card class="ai-card" shadow="hover">
-      <div class="ai-card-header">
-        <el-icon class="ai-icon"><MagicStick /></el-icon>
-        <span class="ai-title">AI 分镜素材生成</span>
-      </div>
-      <div class="ai-content">
-        <div class="input-label">提示词</div>
-        <el-input
-          v-model="shotPrompt"
-          type="textarea"
-          :rows="3"
-          placeholder="描述您想要的分镜画面，例如：现代科技风格的蓝牙耳机展示，蓝紫色渐变背景"
-          resize="none"
-        />
-        <el-button type="primary" class="generate-btn" @click="handleGenerateShot" :loading="generating">
-          <el-icon><MagicStick /></el-icon>
-          生成分镜素材
-        </el-button>
-      </div>
-    </el-card>
+    <!-- AI功能区 -->
+    <div class="ai-cards">
+      <!-- AI分镜素材生成 -->
+      <el-card class="ai-card" shadow="hover">
+        <div class="ai-card-header">
+          <el-icon class="ai-icon sparkle"><MagicStick /></el-icon>
+          <span class="ai-title">AI 分镜素材生成</span>
+        </div>
+        <div class="ai-content">
+          <div class="input-label">提示词</div>
+          <el-input
+            v-model="shotPrompt"
+            type="textarea"
+            :rows="3"
+            placeholder="描述您想要的分镜画面，例如：现代科技风格的蓝牙耳机展示，蓝紫色渐变背景"
+            resize="none"
+          />
+          <el-button type="primary" class="generate-btn" @click="handleGenerateShot" :loading="generatingShot">
+            <el-icon><MagicStick /></el-icon>
+            生成分镜素材
+          </el-button>
+        </div>
+      </el-card>
+
+      <!-- AI爆款文案生成 -->
+      <el-card class="ai-card" shadow="hover">
+        <div class="ai-card-header">
+          <el-icon class="ai-icon document"><Document /></el-icon>
+          <span class="ai-title">AI 爆款文案生成</span>
+        </div>
+        <div class="ai-content">
+          <div class="input-label">选择商品</div>
+          <el-select v-model="scriptProduct" placeholder="请选择商品" style="width: 100%; margin-bottom: 12px;">
+            <el-option label="智能降噪蓝牙耳机" value="1" />
+            <el-option label="便携折叠按摩椅" value="2" />
+          </el-select>
+          <el-button type="primary" class="generate-btn" @click="handleGenerateScript" :loading="generatingScript">
+            <el-icon><MagicStick /></el-icon>
+            生成爆款文案
+          </el-button>
+        </div>
+      </el-card>
+    </div>
 
     <!-- 筛选条件 -->
     <el-card class="filter-card">
@@ -172,6 +194,7 @@
 
 <script setup name="VideoMaterial">
 import { MagicStick, Filter, Picture, Download, User, OfficeBuilding, Goods, View, Document } from '@element-plus/icons-vue'
+import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
 
 const { proxy } = getCurrentInstance()
 
@@ -181,8 +204,10 @@ const ids = ref([])
 const total = ref(0)
 const title = ref("")
 const open = ref(false)
-const generating = ref(false)
+const generatingShot = ref(false)
+const generatingScript = ref(false)
 const shotPrompt = ref('')
+const scriptProduct = ref('')
 
 const data = reactive({
   form: {},
@@ -330,9 +355,9 @@ function handleGenerateShot() {
     proxy.$modal.msgError('请输入提示词')
     return
   }
-  generating.value = true
+  generatingShot.value = true
   setTimeout(() => {
-    generating.value = false
+    generatingShot.value = false
     proxy.$modal.msgSuccess('分镜素材生成成功')
     materialList.value.unshift({
       materialId: Date.now(),
@@ -340,6 +365,29 @@ function handleGenerateShot() {
       materialType: 'product',
       thumbnail: '',
       metadata: '时长: 5.2s 分辨率: 1920x1080 (AI生成)',
+      createTime: new Date().toISOString()
+    })
+    total.value = materialList.value.length
+  }, 2000)
+}
+
+/** AI生成视频脚本 */
+function handleGenerateScript() {
+  if (!scriptProduct.value) {
+    proxy.$modal.msgError('请选择商品')
+    return
+  }
+  generatingScript.value = true
+  setTimeout(() => {
+    generatingScript.value = false
+    const productName = scriptProduct.value === '1' ? '智能降噪蓝牙耳机' : '便携折叠按摩椅'
+    proxy.$modal.msgSuccess('视频脚本生成成功')
+    materialList.value.unshift({
+      materialId: Date.now(),
+      materialName: `${productName}_AI脚本`,
+      materialType: 'copy',
+      thumbnail: '',
+      metadata: '视频脚本文案 (AI生成)',
       createTime: new Date().toISOString()
     })
     total.value = materialList.value.length
@@ -403,40 +451,55 @@ getList()
   }
 }
 
-.ai-card {
+.ai-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
   margin-bottom: 20px;
-  border-radius: 8px;
 
-  .ai-card-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 16px;
+  .ai-card {
+    border-radius: 8px;
 
-    .ai-icon {
-      font-size: 18px;
-      color: #409EFF;
-    }
-
-    .ai-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #303133;
-    }
-  }
-
-  .ai-content {
-    .input-label {
-      font-size: 14px;
-      color: #606266;
-      margin-bottom: 8px;
-    }
-
-    .generate-btn {
-      margin-top: 12px;
+    .ai-card-header {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      margin-bottom: 16px;
+
+      .ai-icon {
+        font-size: 18px;
+
+        &.sparkle {
+          color: #409EFF;
+        }
+
+        &.document {
+          color: #67C23A;
+        }
+      }
+
+      .ai-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #303133;
+      }
+    }
+
+    .ai-content {
+      .input-label {
+        font-size: 14px;
+        color: #606266;
+        margin-bottom: 8px;
+      }
+
+      .generate-btn {
+        width: 100%;
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
     }
   }
 }
