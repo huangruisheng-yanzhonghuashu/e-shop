@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.core.mapper.ShopProductMapper">
+    
+    <resultMap type="com.shop.core.domain.ShopProduct" id="ShopProductResult">
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="categoryName"    column="category_name"    />
+        <result property="commissionRate"    column="commission_rate"    />
+        <result property="increaseRate3d"    column="increase_rate_3d"    />
+        <result property="increaseRate7d"    column="increase_rate_7d"    />
+        <result property="increaseRate15d"    column="increase_rate_15d"    />
+        <result property="platformId"    column="platform_id"    />
+        <result property="platformName"    column="platform_name"    />
+        <result property="platformProductId"    column="platform_product_id"    />
+        <result property="productUrl"    column="product_url"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="originalPrice"    column="original_price"    />
+        <result property="currentPrice"    column="current_price"    />
+        <result property="salesCount"    column="sales_count"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectShopProductVo">
+        select p.product_id, p.product_name, p.category_id, c.category_name, 
+               p.commission_rate, p.increase_rate_3d, p.increase_rate_7d, p.increase_rate_15d,
+               p.platform_id, pl.platform_name, p.platform_product_id, p.product_url, 
+               p.image_url, p.original_price, p.current_price, p.sales_count, p.status, 
+               p.del_flag, p.remark, p.create_by, p.create_time, p.update_by, p.update_time
+        from shop_product p
+        left join shop_product_category c on p.category_id = c.category_id
+        left join shop_product_platform pl on p.platform_id = pl.platform_id
+    </sql>
+
+    <select id="selectShopProductList" parameterType="com.shop.core.domain.ShopProduct" resultMap="ShopProductResult">
+        <include refid="selectShopProductVo"/>
+        <where>  
+            <if test="productName != null and productName != ''">
+                and p.product_name like concat('%', #{productName}, '%')
+            </if>
+            <if test="categoryId != null">
+                and p.category_id = #{categoryId}
+            </if>
+            <if test="platformId != null">
+                and p.platform_id = #{platformId}
+            </if>
+            <if test="params.minCommissionRate != null and params.minCommissionRate != ''">
+                and p.commission_rate &gt;= #{params.minCommissionRate}
+            </if>
+            <if test="params.minIncreaseRate3d != null and params.minIncreaseRate3d != ''">
+                and p.increase_rate_3d &gt;= #{params.minIncreaseRate3d}
+            </if>
+            <if test="params.minIncreaseRate7d != null and params.minIncreaseRate7d != ''">
+                and p.increase_rate_7d &gt;= #{params.minIncreaseRate7d}
+            </if>
+            <if test="params.minIncreaseRate15d != null and params.minIncreaseRate15d != ''">
+                and p.increase_rate_15d &gt;= #{params.minIncreaseRate15d}
+            </if>
+            <if test="status != null and status != ''">
+                and p.status = #{status}
+            </if>
+            and p.del_flag = '0'
+        </where>
+        order by p.create_time desc
+    </select>
+    
+    <select id="selectShopProductById" parameterType="Long" resultMap="ShopProductResult">
+        <include refid="selectShopProductVo"/>
+        where p.product_id = #{productId}
+    </select>
+        
+    <insert id="insertShopProduct" parameterType="com.shop.core.domain.ShopProduct" useGeneratedKeys="true" keyProperty="productId">
+        insert into shop_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="categoryName != null">category_name,</if>
+            <if test="commissionRate != null">commission_rate,</if>
+            <if test="increaseRate3d != null">increase_rate_3d,</if>
+            <if test="increaseRate7d != null">increase_rate_7d,</if>
+            <if test="increaseRate15d != null">increase_rate_15d,</if>
+            <if test="platformId != null">platform_id,</if>
+            <if test="platformName != null">platform_name,</if>
+            <if test="platformProductId != null">platform_product_id,</if>
+            <if test="productUrl != null">product_url,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="originalPrice != null">original_price,</if>
+            <if test="currentPrice != null">current_price,</if>
+            <if test="salesCount != null">sales_count,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="categoryName != null">#{categoryName},</if>
+            <if test="commissionRate != null">#{commissionRate},</if>
+            <if test="increaseRate3d != null">#{increaseRate3d},</if>
+            <if test="increaseRate7d != null">#{increaseRate7d},</if>
+            <if test="increaseRate15d != null">#{increaseRate15d},</if>
+            <if test="platformId != null">#{platformId},</if>
+            <if test="platformName != null">#{platformName},</if>
+            <if test="platformProductId != null">#{platformProductId},</if>
+            <if test="productUrl != null">#{productUrl},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="originalPrice != null">#{originalPrice},</if>
+            <if test="currentPrice != null">#{currentPrice},</if>
+            <if test="salesCount != null">#{salesCount},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateShopProduct" parameterType="com.shop.core.domain.ShopProduct">
+        update shop_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="categoryName != null">category_name = #{categoryName},</if>
+            <if test="commissionRate != null">commission_rate = #{commissionRate},</if>
+            <if test="increaseRate3d != null">increase_rate_3d = #{increaseRate3d},</if>
+            <if test="increaseRate7d != null">increase_rate_7d = #{increaseRate7d},</if>
+            <if test="increaseRate15d != null">increase_rate_15d = #{increaseRate15d},</if>
+            <if test="platformId != null">platform_id = #{platformId},</if>
+            <if test="platformName != null">platform_name = #{platformName},</if>
+            <if test="platformProductId != null">platform_product_id = #{platformProductId},</if>
+            <if test="productUrl != null">product_url = #{productUrl},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="originalPrice != null">original_price = #{originalPrice},</if>
+            <if test="currentPrice != null">current_price = #{currentPrice},</if>
+            <if test="salesCount != null">sales_count = #{salesCount},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where product_id = #{productId}
+    </update>
+
+    <delete id="deleteShopProductById" parameterType="Long">
+        update shop_product set del_flag = '2' where product_id = #{productId}
+    </delete>
+
+    <delete id="deleteShopProductByIds" parameterType="String">
+        update shop_product set del_flag = '2' where product_id in 
+        <foreach item="productId" collection="array" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </delete>
+</mapper>
