@@ -11,17 +11,17 @@ insert into sys_menu values('2000', '商品管理', '0', '5', 'shop', null, '', 
 -- ----------------------------
 -- 2、选品管理二级菜单
 -- ----------------------------
-insert into sys_menu values('2001', '选品管理', '2000', '1', 'product', 'shop/product/index', '', '', 1, 0, 'C', '0', '0', 'shop:product:list', 'goods', 'admin', sysdate(), '', null, '选品管理菜单');
+insert into sys_menu values('2001', '选品管理', '2000', '1', 'product', 'shop/product/index', '', '', 1, 0, 'C', '0', '0', 'shop:product:list', 'shopping', 'admin', sysdate(), '', null, '选品管理菜单');
 
 -- ----------------------------
 -- 3、商品分类二级菜单
 -- ----------------------------
-insert into sys_menu values('2002', '商品分类', '2000', '2', 'category', 'shop/category/index', '', '', 1, 0, 'C', '0', '0', 'shop:category:list', 'list', 'admin', sysdate(), '', null, '商品分类菜单');
+insert into sys_menu values('2002', '商品分类', '2000', '2', 'category', 'shop/category/index', '', '', 1, 0, 'C', '0', '0', 'shop:category:list', 'tree', 'admin', sysdate(), '', null, '商品分类菜单');
 
 -- ----------------------------
 -- 4、来源平台二级菜单
 -- ----------------------------
-insert into sys_menu values('2003', '来源平台', '2000', '3', 'platform', 'shop/platform/index', '', '', 1, 0, 'C', '0', '0', 'shop:platform:list', 'platform', 'admin', sysdate(), '', null, '来源平台菜单');
+insert into sys_menu values('2003', '来源平台', '2000', '3', 'platform', 'shop/platform/index', '', '', 1, 0, 'C', '0', '0', 'shop:platform:list', 'server', 'admin', sysdate(), '', null, '来源平台菜单');
 
 -- ----------------------------
 -- 5、选品管理按钮权限

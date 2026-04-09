@@ -23,10 +23,12 @@ import org.springframework.core.type.classreading.MetadataReader;
 import org.springframework.core.type.classreading.MetadataReaderFactory;
 import org.springframework.util.ClassUtils;
 import com.shop.common.utils.StringUtils;
+import com.shop.framework.interceptor.TenantLineInterceptor;
+import org.apache.ibatis.plugin.Interceptor;
 
 /**
  * Mybatis支持*匹配扫描包
- * 
+ *
  * @author shop.version
  */
 @Configuration
@@ -34,6 +36,9 @@ public class MyBatisConfig
 {
     @Autowired
     private Environment env;
+
+    @Autowired
+    private TenantLineInterceptor tenantLineInterceptor;
 
     static final String DEFAULT_RESOURCE_PATTERN = "**/*.class";
 
@@ -127,6 +132,10 @@ public class MyBatisConfig
         sessionFactory.setTypeAliasesPackage(typeAliasesPackage);
         sessionFactory.setMapperLocations(resolveMapperLocations(StringUtils.split(mapperLocations, ",")));
         sessionFactory.setConfigLocation(new DefaultResourceLoader().getResource(configLocation));
+
+        // 添加多租户拦截器
+        sessionFactory.setPlugins(new Interceptor[]{tenantLineInterceptor});
+
         return sessionFactory.getObject();
     }
 }

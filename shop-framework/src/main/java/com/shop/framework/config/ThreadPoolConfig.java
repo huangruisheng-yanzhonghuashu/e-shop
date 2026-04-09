@@ -1,63 +1,92 @@
 package com.shop.framework.config;
 
-import com.shop.common.utils.Threads;
-import org.apache.commons.lang3.concurrent.BasicThreadFactory;
+import com.alibaba.ttl.threadpool.TtlExecutors;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.AsyncConfigurer;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
  * 线程池配置
+ * 使用 TTL (TransmittableThreadLocal) 包装线程池，确保租户上下文传递
  *
- * @author shop.version
- **/
+ * @author shop
+ */
 @Configuration
-public class ThreadPoolConfig
-{
-    // 核心线程池大小
-    private int corePoolSize = 50;
+@EnableAsync
+public class ThreadPoolConfig implements AsyncConfigurer {
 
-    // 最大可创建的线程数
-    private int maxPoolSize = 200;
+    /**
+     * 核心线程数
+     */
+    private static final int CORE_POOL_SIZE = 10;
 
-    // 队列最大长度
-    private int queueCapacity = 1000;
+    /**
+     * 最大线程数
+     */
+    private static final int MAX_POOL_SIZE = 20;
 
-    // 线程池维护线程所允许的空闲时间
-    private int keepAliveSeconds = 300;
+    /**
+     * 队列容量
+     */
+    private static final int QUEUE_CAPACITY = 200;
 
-    @Bean(name = "threadPoolTaskExecutor")
-    public ThreadPoolTaskExecutor threadPoolTaskExecutor()
-    {
+    /**
+     * 线程存活时间（秒）
+     */
+    private static final int KEEP_ALIVE_SECONDS = 60;
+
+    /**
+     * 线程名前缀
+     */
+    private static final String THREAD_NAME_PREFIX = "shop-async-";
+
+    /**
+     * 异步任务线程池
+     * 使用 TTL 包装，确保租户上下文在异步线程中传递
+     */
+    @Bean(name = "asyncExecutor")
+    public Executor asyncExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setMaxPoolSize(maxPoolSize);
-        executor.setCorePoolSize(corePoolSize);
-        executor.setQueueCapacity(queueCapacity);
-        executor.setKeepAliveSeconds(keepAliveSeconds);
-        // 线程池对拒绝任务(无线程可用)的处理策略
+        executor.setCorePoolSize(CORE_POOL_SIZE);
+        executor.setMaxPoolSize(MAX_POOL_SIZE);
+        executor.setQueueCapacity(QUEUE_CAPACITY);
+        executor.setKeepAliveSeconds(KEEP_ALIVE_SECONDS);
+        executor.setThreadNamePrefix(THREAD_NAME_PREFIX);
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
-        return executor;
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(60);
+        executor.initialize();
+
+        // 使用 TTL 包装，确保租户上下文传递
+        return TtlExecutors.getTtlExecutor(executor);
     }
 
     /**
-     * 执行周期性或定时任务
+     * 默认异步执行器
+     */
+    @Override
+    public Executor getAsyncExecutor() {
+        return asyncExecutor();
+    }
+
+    /**
+     * 定时任务执行器
+     * 用于 AsyncManager 异步任务管理
      */
     @Bean(name = "scheduledExecutorService")
-    protected ScheduledExecutorService scheduledExecutorService()
-    {
-        return new ScheduledThreadPoolExecutor(corePoolSize,
-                new BasicThreadFactory.Builder().namingPattern("schedule-pool-%d").daemon(true).build(),
-                new ThreadPoolExecutor.CallerRunsPolicy())
-        {
-            @Override
-            protected void afterExecute(Runnable r, Throwable t)
-            {
-                super.afterExecute(r, t);
-                Threads.printException(r, t);
-            }
-        };
+    public ScheduledExecutorService scheduledExecutorService() {
+        return Executors.newScheduledThreadPool(10, r -> {
+            Thread thread = new Thread(r);
+            thread.setName("shop-scheduled-" + thread.getId());
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 }

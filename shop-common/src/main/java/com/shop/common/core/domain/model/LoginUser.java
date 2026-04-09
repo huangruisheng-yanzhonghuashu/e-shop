@@ -71,6 +71,11 @@ public class LoginUser implements UserDetails
      */
     private SysUser user;
 
+    /**
+     * 租户ID
+     */
+    private Long tenantId;
+
     public LoginUser()
     {
     }
@@ -85,6 +90,15 @@ public class LoginUser implements UserDetails
     {
         this.userId = userId;
         this.deptId = deptId;
+        this.user = user;
+        this.permissions = permissions;
+    }
+
+    public LoginUser(Long userId, Long deptId, Long tenantId, SysUser user, Set<String> permissions)
+    {
+        this.userId = userId;
+        this.deptId = deptId;
+        this.tenantId = tenantId;
         this.user = user;
         this.permissions = permissions;
     }
@@ -256,6 +270,16 @@ public class LoginUser implements UserDetails
     public void setUser(SysUser user)
     {
         this.user = user;
+    }
+
+    public Long getTenantId()
+    {
+        return tenantId;
+    }
+
+    public void setTenantId(Long tenantId)
+    {
+        this.tenantId = tenantId;
     }
 
     @Override

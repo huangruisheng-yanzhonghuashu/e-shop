@@ -59,6 +59,12 @@
             <artifactId>shop-system</artifactId>
         </dependency>
 
+        <!-- JSqlParser SQL解析器 -->
+        <dependency>
+            <groupId>com.github.jsqlparser</groupId>
+            <artifactId>jsqlparser</artifactId>
+        </dependency>
+
     </dependencies>
 
 </project>

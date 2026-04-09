@@ -28,7 +28,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="最低佣金比例(%)" prop="minCommissionRate">
+        <el-form-item label="最低佣金(%)" prop="minCommissionRate">
           <el-input
             v-model="queryParams.minCommissionRate"
             placeholder="例如: 35"

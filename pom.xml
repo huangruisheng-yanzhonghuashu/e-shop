@@ -31,6 +31,8 @@
         <jwt.version>0.9.1</jwt.version>
         <jaxb-api.version>2.3.1</jaxb-api.version>
         <springdoc.version>2.6.0</springdoc.version>
+        <jsqlparser.version>4.9</jsqlparser.version>
+        <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -182,6 +184,20 @@
                 <groupId>com.shop</groupId>
                 <artifactId>shop-common</artifactId>
                 <version>${shop.version}</version>
+            </dependency>
+
+            <!-- JSqlParser SQL解析器 -->
+            <dependency>
+                <groupId>com.github.jsqlparser</groupId>
+                <artifactId>jsqlparser</artifactId>
+                <version>${jsqlparser.version}</version>
+            </dependency>
+
+            <!-- TransmittableThreadLocal 线程池上下文传递 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>transmittable-thread-local</artifactId>
+                <version>${transmittable-thread-local.version}</version>
             </dependency>
 
             <!-- 测试依赖 -->
