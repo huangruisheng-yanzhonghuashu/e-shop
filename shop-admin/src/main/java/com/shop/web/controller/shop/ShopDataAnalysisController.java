@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.shop.core.domain.shop.DataAdDailyStats;
-import com.shop.core.service.shop.IDataAnalysisService;
+import com.shop.core.service.IShopDataAnalysisService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +26,7 @@ import com.shop.common.core.page.TableDataInfo;
 public class ShopDataAnalysisController extends BaseController
 {
     @Autowired
-    private IDataAnalysisService dataAnalysisService;
+    private IShopDataAnalysisService dataAnalysisService;
 
     /**
      * 获取投放数据统计

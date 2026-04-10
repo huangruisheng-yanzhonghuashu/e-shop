@@ -1,4 +1,4 @@
-package com.shop.core.service.impl.shop;
+package com.shop.core.service.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.shop.core.domain.shop.DataAdDailyStats;
 import com.shop.core.mapper.shop.DataAdDailyStatsMapper;
-import com.shop.core.service.shop.IDataAnalysisService;
+import com.shop.core.service.IShopDataAnalysisService;
 
 /**
  * 投放数据分析Service业务层处理
@@ -20,7 +20,7 @@ import com.shop.core.service.shop.IDataAnalysisService;
  * @author shop
  */
 @Service
-public class DataAnalysisServiceImpl implements IDataAnalysisService
+public class ShopDataAnalysisServiceImpl implements IShopDataAnalysisService
 {
     @Autowired
     private DataAdDailyStatsMapper dataAdDailyStatsMapper;

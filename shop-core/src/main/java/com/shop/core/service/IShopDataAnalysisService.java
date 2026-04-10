@@ -1,4 +1,4 @@
-package com.shop.core.service.shop;
+package com.shop.core.service;
 
 import java.util.List;
 import java.util.Map;
@@ -10,7 +10,7 @@ import com.shop.core.domain.shop.DataAdDailyStats;
  * 
  * @author shop
  */
-public interface IDataAnalysisService
+public interface IShopDataAnalysisService
 {
     /**
      * 获取投放数据统计
