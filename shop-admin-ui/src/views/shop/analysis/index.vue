@@ -513,8 +513,8 @@ async function getOrderList() {
       endDate: dateRange.value[1] ? parseTime(dateRange.value[1], '{y}-{m}-{d}') : undefined
     }
     const res = await getOrderListApi(params)
-    if (res.code === 200 && res.rows) {
-      orderList.value = res.rows
+    if (res.code === 200 && res.data) {
+      orderList.value = res.data
       orderTotal.value = res.total
     }
   } catch (error) {
@@ -551,8 +551,8 @@ async function getIncomeExpenseList() {
       endDate: dateRange.value[1] ? parseTime(dateRange.value[1], '{y}-{m}-{d}') : undefined
     }
     const res = await getIncomeExpenseListApi(params)
-    if (res.code === 200 && res.rows) {
-      incomeExpenseList.value = res.rows
+    if (res.code === 200 && res.data) {
+      incomeExpenseList.value = res.data
       detailTotal.value = res.total
     }
   } catch (error) {

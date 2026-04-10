@@ -215,7 +215,7 @@ const { queryParams, form, rules } = toRefs(data);
 function getList() {
   loading.value = true;
   listPlatform(queryParams.value).then(response => {
-    platformList.value = response.rows;
+    platformList.value = response.data;
     total.value = response.total;
     loading.value = false;
   });

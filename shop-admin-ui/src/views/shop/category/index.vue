@@ -205,7 +205,7 @@ const { queryParams, form, rules } = toRefs(data);
 function getList() {
   loading.value = true;
   listCategory(queryParams.value).then(response => {
-    categoryList.value = response.rows;
+    categoryList.value = response.data;
     total.value = response.total;
     loading.value = false;
   });

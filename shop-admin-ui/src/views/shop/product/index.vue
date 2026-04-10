@@ -303,7 +303,7 @@ function getList() {
   }
 
   listProduct(params).then(response => {
-    productList.value = response.rows;
+    productList.value = response.data;
     total.value = response.total;
     loading.value = false;
   });
@@ -312,14 +312,14 @@ function getList() {
 /** 查询分类列表 */
 function getCategoryList() {
   listCategory({ pageSize: 100 }).then(response => {
-    categoryList.value = response.rows;
+    categoryList.value = response.data;
   });
 }
 
 /** 查询平台列表 */
 function getPlatformList() {
   listPlatform({ pageSize: 100 }).then(response => {
-    platformList.value = response.rows;
+    platformList.value = response.data;
   });
 }
 
