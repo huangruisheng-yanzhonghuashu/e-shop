@@ -1,65 +1,145 @@
 <template>
-  <div class="login">
-    <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
-      <h3 class="title">{{ title }}</h3>
-      <el-form-item prop="username">
-        <el-input
-          v-model="loginForm.username"
-          type="text"
-          size="large"
-          auto-complete="off"
-          placeholder="账号"
-        >
-          <template #prefix><svg-icon icon-class="user" class="el-input__icon input-icon" /></template>
-        </el-input>
-      </el-form-item>
-      <el-form-item prop="password">
-        <el-input
-          v-model="loginForm.password"
-          type="password"
-          size="large"
-          auto-complete="off"
-          placeholder="密码"
-          @keyup.enter="handleLogin"
-        >
-          <template #prefix><svg-icon icon-class="password" class="el-input__icon input-icon" /></template>
-        </el-input>
-      </el-form-item>
-      <el-form-item prop="code" v-if="captchaEnabled">
-        <el-input
-          v-model="loginForm.code"
-          size="large"
-          auto-complete="off"
-          placeholder="验证码"
-          style="width: 63%"
-          @keyup.enter="handleLogin"
-        >
-          <template #prefix><svg-icon icon-class="validCode" class="el-input__icon input-icon" /></template>
-        </el-input>
-        <div class="login-code">
-          <img :src="codeUrl" @click="getCode" class="login-code-img"/>
+  <div class="login-container">
+    <!-- 左侧品牌展示区域 -->
+    <div class="brand-section">
+      <div class="brand-content">
+        <div class="brand-logo">
+          <svg-icon icon-class="shopping" class="logo-icon" />
+          <span class="brand-name">Shop</span>
         </div>
-      </el-form-item>
-      <el-checkbox v-model="loginForm.rememberMe" style="margin:0px 0px 25px 0px;">记住密码</el-checkbox>
-      <el-form-item style="width:100%;">
-        <el-button
-          :loading="loading"
-          size="large"
-          type="primary"
-          style="width:100%;"
-          @click.prevent="handleLogin"
-        >
-          <span v-if="!loading">登 录</span>
-          <span v-else>登 录 中...</span>
-        </el-button>
-        <div style="float: right;" v-if="register">
-          <router-link class="link-type" :to="'/register'">立即注册</router-link>
+        
+        <div class="brand-hero">
+          <h1 class="hero-title">电商自动化运营平台</h1>
+          <p class="hero-subtitle">智能化数据分析 · 自动化运营流程 · 一站式管理平台</p>
         </div>
-      </el-form-item>
-    </el-form>
-    <!--  底部  -->
-    <div class="el-login-footer">
-      <span>{{ footerContent }}</span>
+        
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg-icon icon-class="chart" />
+            </div>
+            <div class="feature-text">
+              <h3>数据分析</h3>
+              <p>实时监控销售数据，智能分析趋势</p>
+            </div>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg-icon icon-class="video" />
+            </div>
+            <div class="feature-text">
+              <h3>视频管理</h3>
+              <p>批量处理视频素材，自动生成内容</p>
+            </div>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg-icon icon-class="goods" />
+            </div>
+            <div class="feature-text">
+              <h3>商品管理</h3>
+              <p>多平台商品同步，库存统一管理</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 左侧底部装饰 -->
+      <div class="brand-decoration">
+        <div class="decoration-circle"></div>
+        <div class="decoration-grid"></div>
+      </div>
+    </div>
+    
+    <!-- 右侧登录表单区域 -->
+    <div class="login-section">
+      <div class="login-card">
+        <div class="login-header">
+          <h2 class="login-title">欢迎回来</h2>
+          <p class="login-subtitle">请登录您的账号以继续</p>
+        </div>
+        
+        <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
+          <el-form-item prop="username">
+            <div class="input-wrapper">
+              <svg-icon icon-class="user" class="input-icon" />
+              <el-input
+                v-model="loginForm.username"
+                type="text"
+                size="large"
+                auto-complete="off"
+                placeholder="请输入账号"
+                class="custom-input"
+              />
+            </div>
+          </el-form-item>
+          
+          <el-form-item prop="password">
+            <div class="input-wrapper">
+              <svg-icon icon-class="password" class="input-icon" />
+              <el-input
+                v-model="loginForm.password"
+                type="password"
+                size="large"
+                auto-complete="off"
+                placeholder="请输入密码"
+                class="custom-input"
+                @keyup.enter="handleLogin"
+              />
+            </div>
+          </el-form-item>
+          
+          <el-form-item prop="code" v-if="captchaEnabled">
+            <div class="code-wrapper">
+              <div class="input-wrapper code-input">
+                <svg-icon icon-class="validCode" class="input-icon" />
+                <el-input
+                  v-model="loginForm.code"
+                  size="large"
+                  auto-complete="off"
+                  placeholder="请输入验证码"
+                  class="custom-input"
+                  @keyup.enter="handleLogin"
+                />
+              </div>
+              <div class="login-code">
+                <img :src="codeUrl" @click="getCode" class="login-code-img" />
+              </div>
+            </div>
+          </el-form-item>
+          
+          <div class="form-options">
+            <el-checkbox v-model="loginForm.rememberMe" class="remember-checkbox">
+              记住密码
+            </el-checkbox>
+            <a href="#" class="forgot-link">忘记密码？</a>
+          </div>
+          
+          <el-form-item>
+            <el-button
+              :loading="loading"
+              size="large"
+              type="primary"
+              class="login-button"
+              @click.prevent="handleLogin"
+            >
+              <span v-if="!loading">登 录</span>
+              <span v-else>登录中...</span>
+            </el-button>
+          </el-form-item>
+          
+          <div class="register-link" v-if="register">
+            还没有账号？<router-link class="link-type" :to="'/register'">立即注册</router-link>
+          </div>
+        </el-form>
+      </div>
+      
+      <!-- 右侧底部版权 -->
+      <div class="login-footer">
+        <span>{{ footerContent }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -94,9 +174,7 @@ const loginRules = {
 
 const codeUrl = ref("")
 const loading = ref(false)
-// 验证码开关
 const captchaEnabled = ref(true)
-// 注册开关
 const register = ref(false)
 const redirect = ref(undefined)
 
@@ -108,18 +186,15 @@ function handleLogin() {
   proxy.$refs.loginRef.validate(valid => {
     if (valid) {
       loading.value = true
-      // 勾选了需要记住密码设置在 cookie 中设置记住用户名和密码
       if (loginForm.value.rememberMe) {
         Cookies.set("username", loginForm.value.username, { expires: 30 })
         Cookies.set("password", encrypt(loginForm.value.password), { expires: 30 })
         Cookies.set("rememberMe", loginForm.value.rememberMe, { expires: 30 })
       } else {
-        // 否则移除
         Cookies.remove("username")
         Cookies.remove("password")
         Cookies.remove("rememberMe")
       }
-      // 调用action的登录方法
       userStore.login(loginForm.value).then(() => {
         const query = route.query
         const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
@@ -131,7 +206,6 @@ function handleLogin() {
         router.push({ path: redirect.value || "/", query: otherQueryParams })
       }).catch(() => {
         loading.value = false
-        // 重新获取验证码
         if (captchaEnabled.value) {
           getCode()
         }
@@ -166,66 +240,445 @@ getCookie()
 </script>
 
 <style lang='scss' scoped>
-.login {
+.login-container {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  background-image: url("../assets/images/login-background.jpg");
-  background-size: cover;
-}
-.title {
-  margin: 0px auto 30px auto;
-  text-align: center;
-  color: #707070;
+  min-height: 100vh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* 左侧品牌区域 - 50% */
+.brand-section {
+  width: 50%;
+  background: linear-gradient(135deg, #1C1C1C 0%, #232323 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-content {
+  position: relative;
+  z-index: 2;
+  max-width: 520px;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+
+.logo-icon {
+  font-size: 40px;
+  color: #3ECF8E;
+}
+
+.brand-name {
+  font-size: 32px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -1px;
+}
+
+.brand-hero {
+  margin-bottom: 48px;
+}
+
+.hero-title {
+  font-size: 42px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 16px 0;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.hero-subtitle {
+  font-size: 18px;
+  color: #6B6B6B;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* 特性列表 */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(62, 207, 142, 0.1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  
+  :deep(svg) {
+    font-size: 24px;
+    color: #3ECF8E;
+  }
+}
+
+.feature-text {
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin: 0 0 6px 0;
+  }
+  
+  p {
+    font-size: 14px;
+    color: #6B6B6B;
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+/* 左侧装饰 */
+.brand-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.decoration-circle {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(62, 207, 142, 0.08) 0%, transparent 70%);
+  top: -200px;
+  right: -200px;
+}
+
+.decoration-grid {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 300px;
+  background-image: 
+    linear-gradient(rgba(62, 207, 142, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(62, 207, 142, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(to top, black 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, black 0%, transparent 100%);
+}
+
+/* 右侧登录区域 - 50% */
+.login-section {
+  width: 50%;
+  background: #1C1C1C;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  position: relative;
+}
+
+.login-card {
+  background: #232323;
+  border-radius: 12px;
+  padding: 40px;
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid #2E2E2E;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+  animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 8px 0;
+}
+
+.login-subtitle {
+  font-size: 14px;
+  color: #6B6B6B;
+  margin: 0;
+}
+
+/* 表单样式 */
 .login-form {
-  border-radius: 6px;
-  background: #ffffff;
-  width: 400px;
-  padding: 25px 25px 5px 25px;
-  z-index: 1;
-  .el-input {
-    height: 40px;
-    input {
-      height: 40px;
+  :deep(.el-form-item) {
+    margin-bottom: 16px;
+    
+    &:last-child {
+      margin-bottom: 0;
     }
   }
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  
   .input-icon {
-    height: 39px;
-    width: 14px;
-    margin-left: 0px;
+    position: absolute;
+    left: 16px;
+    font-size: 18px;
+    color: #6B6B6B;
+    z-index: 1;
+    transition: color 0.2s;
+  }
+  
+  &:focus-within .input-icon {
+    color: #3ECF8E;
   }
 }
-.login-tip {
-  font-size: 13px;
-  text-align: center;
-  color: #bfbfbf;
-}
-.login-code {
-  width: 33%;
-  height: 40px;
-  float: right;
-  img {
-    cursor: pointer;
-    vertical-align: middle;
-  }
-}
-.el-login-footer {
-  height: 40px;
-  line-height: 40px;
-  position: fixed;
-  bottom: 0;
+
+:deep(.custom-input) {
   width: 100%;
-  text-align: center;
-  color: #fff;
-  font-family: Arial;
-  font-size: 12px;
-  letter-spacing: 1px;
+  
+  .el-input__wrapper {
+    padding: 0 16px 0 44px;
+    height: 48px;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px #3E3E3E inset;
+    background: #2E2E2E;
+    transition: all 0.2s;
+    
+    &:hover {
+      box-shadow: 0 0 0 1px #4E4E4E inset;
+    }
+    
+    &.is-focus {
+      box-shadow: 0 0 0 2px #3ECF8E inset, 0 0 0 4px rgba(62, 207, 142, 0.1);
+    }
+  }
+  
+  .el-input__inner {
+    font-size: 15px;
+    color: #FFFFFF;
+    font-weight: 400;
+    
+    &::placeholder {
+      color: #6B6B6B;
+    }
+  }
 }
-.login-code-img {
-  height: 40px;
-  padding-left: 12px;
+
+/* 验证码区域 */
+.code-wrapper {
+  display: flex;
+  gap: 12px;
+  
+  .code-input {
+    flex: 1;
+  }
+  
+  .login-code {
+    width: 120px;
+    height: 48px;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #3E3E3E inset;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #2E2E2E;
+    
+    &:hover {
+      box-shadow: 0 0 0 2px #3ECF8E inset;
+    }
+    
+    .login-code-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+
+/* 表单选项 */
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0 24px;
+}
+
+.remember-checkbox {
+  :deep(.el-checkbox__label) {
+    font-size: 14px;
+    color: #B4B4B4;
+  }
+  
+  :deep(.el-checkbox__input) {
+    .el-checkbox__inner {
+      background-color: #2E2E2E;
+      border-color: #3E3E3E;
+      width: 16px;
+      height: 16px;
+      
+      &::after {
+        border-color: #1C1C1C;
+      }
+    }
+    
+    &.is-checked .el-checkbox__inner {
+      background-color: #3ECF8E;
+      border-color: #3ECF8E;
+    }
+    
+    &.is-focus .el-checkbox__inner {
+      box-shadow: 0 0 0 3px rgba(62, 207, 142, 0.15);
+    }
+  }
+}
+
+.forgot-link {
+  font-size: 14px;
+  color: #3ECF8E;
+  text-decoration: none;
+  transition: all 0.2s;
+  font-weight: 500;
+  
+  &:hover {
+    color: #3DD68C;
+    text-decoration: underline;
+  }
+}
+
+/* 登录按钮 */
+.login-button {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 6px;
+  background: #3ECF8E;
+  border: none;
+  color: #1C1C1C;
+  box-shadow: 0 4px 14px rgba(62, 207, 142, 0.3);
+  transition: all 0.2s;
+  
+  &:hover {
+    background: #3DD68C;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(62, 207, 142, 0.4);
+  }
+  
+  &:active {
+    background: #2EBF7E;
+    transform: translateY(0);
+  }
+}
+
+/* 注册链接 */
+.register-link {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: #6B6B6B;
+  
+  .link-type {
+    color: #3ECF8E;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+    
+    &:hover {
+      color: #3DD68C;
+      text-decoration: underline;
+    }
+  }
+}
+
+/* 底部版权 */
+.login-footer {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #6B6B6B;
+  font-size: 13px;
+}
+
+/* 响应式适配 */
+@media screen and (max-width: 1200px) {
+  .brand-section {
+    padding: 40px 60px;
+  }
+  
+  .hero-title {
+    font-size: 36px;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .brand-section {
+    padding: 40px;
+  }
+  
+  .hero-title {
+    font-size: 28px;
+  }
+  
+  .hero-subtitle {
+    font-size: 16px;
+  }
+  
+  .feature-list {
+    gap: 16px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .login-container {
+    flex-direction: column;
+  }
+  
+  .brand-section {
+    display: none;
+  }
+  
+  .login-section {
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .login-card {
+    max-width: 100%;
+  }
 }
 </style>

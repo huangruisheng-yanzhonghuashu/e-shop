@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.core.mapper.TalentProductMapper">
+
+    <resultMap type="com.shop.core.domain.talent.TalentProduct" id="TalentProductResult">
+        <id property="id" column="id"/>
+        <result property="talentId" column="talent_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="customPrice" column="custom_price"/>
+        <result property="customCommission" column="custom_commission"/>
+        <result property="promoteStatus" column="promote_status"/>
+        <result property="promoteStartTime" column="promote_start_time"/>
+        <result property="promoteEndTime" column="promote_end_time"/>
+        <result property="salesCount" column="sales_count"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <association property="talent" column="talent_id" javaType="com.shop.core.domain.talent.Talent" resultMap="com.shop.core.mapper.TalentMapper.TalentResult"/>
+        <association property="product" column="product_id" javaType="com.shop.core.domain.ShopProduct" resultMap="com.shop.core.mapper.ShopProductMapper.ShopProductResult"/>
+    </resultMap>
+
+    <sql id="selectTalentProductVo">
+        select tp.id, tp.talent_id, tp.product_id, tp.custom_price, tp.custom_commission,
+               tp.promote_status, tp.promote_start_time, tp.promote_end_time, tp.sales_count,
+               tp.del_flag, tp.create_by, tp.create_time, tp.update_by, tp.update_time, tp.remark,
+               t.talent_id as t_talent_id, t.talent_name as t_talent_name, t.platform_type as t_platform_type,
+               p.product_id as p_product_id, p.product_name as p_product_name, p.price as p_price, p.image_url as p_image_url
+        from shop_talent_product tp
+        left join shop_talent t on tp.talent_id = t.talent_id
+        left join shop_product p on tp.product_id = p.product_id
+    </sql>
+
+    <select id="selectTalentProductList" parameterType="com.shop.core.domain.talent.TalentProduct" resultMap="TalentProductResult">
+        <include refid="selectTalentProductVo"/>
+        <where>
+            tp.del_flag = '0'
+            <if test="talentId != null">AND tp.talent_id = #{talentId}</if>
+            <if test="productId != null">AND tp.product_id = #{productId}</if>
+            <if test="promoteStatus != null and promoteStatus != ''">AND tp.promote_status = #{promoteStatus}</if>
+            <if test="params.beginTime != null and params.beginTime != ''">AND date_format(tp.create_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')</if>
+            <if test="params.endTime != null and params.endTime != ''">AND date_format(tp.create_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')</if>
+        </where>
+        order by tp.create_time desc
+    </select>
+
+    <select id="selectTalentProductById" parameterType="Long" resultMap="TalentProductResult">
+        <include refid="selectTalentProductVo"/> where tp.id = #{id}
+    </select>
+
+    <insert id="insertTalentProduct" parameterType="com.shop.core.domain.talent.TalentProduct" useGeneratedKeys="true" keyProperty="id">
+        insert into shop_talent_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="talentId != null">talent_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="customPrice != null">custom_price,</if>
+            <if test="customCommission != null">custom_commission,</if>
+            <if test="promoteStatus != null">promote_status,</if>
+            <if test="promoteStartTime != null">promote_start_time,</if>
+            <if test="promoteEndTime != null">promote_end_time,</if>
+            <if test="salesCount != null">sales_count,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="talentId != null">#{talentId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="customPrice != null">#{customPrice},</if>
+            <if test="customCommission != null">#{customCommission},</if>
+            <if test="promoteStatus != null">#{promoteStatus},</if>
+            <if test="promoteStartTime != null">#{promoteStartTime},</if>
+            <if test="promoteEndTime != null">#{promoteEndTime},</if>
+            <if test="salesCount != null">#{salesCount},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateTalentProduct" parameterType="com.shop.core.domain.talent.TalentProduct">
+        update shop_talent_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="talentId != null">talent_id = #{talentId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="customPrice != null">custom_price = #{customPrice},</if>
+            <if test="customCommission != null">custom_commission = #{customCommission},</if>
+            <if test="promoteStatus != null">promote_status = #{promoteStatus},</if>
+            <if test="promoteStartTime != null">promote_start_time = #{promoteStartTime},</if>
+            <if test="promoteEndTime != null">promote_end_time = #{promoteEndTime},</if>
+            <if test="salesCount != null">sales_count = #{salesCount},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTalentProductById" parameterType="Long">
+        update shop_talent_product set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteTalentProductByIds" parameterType="String">
+        update shop_talent_product set del_flag = '2' where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+
+    <delete id="deleteTalentProductByTalentId" parameterType="Long">
+        update shop_talent_product set del_flag = '2' where talent_id = #{talentId}
+    </delete>
+
+    <select id="checkTalentProductUnique" resultMap="TalentProductResult">
+        select * from shop_talent_product where del_flag = '0' and talent_id = #{talentId} and product_id = #{productId} limit 1
+    </select>
+</mapper>

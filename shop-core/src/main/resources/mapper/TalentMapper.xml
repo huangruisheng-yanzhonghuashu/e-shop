@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.core.mapper.TalentMapper">
+
+    <resultMap type="com.shop.core.domain.talent.Talent" id="TalentResult">
+        <id property="talentId" column="talent_id"/>
+        <result property="talentName" column="talent_name"/>
+        <result property="platformType" column="platform_type"/>
+        <result property="platformAccount" column="platform_account"/>
+        <result property="accountName" column="account_name"/>
+        <result property="fansCount" column="fans_count"/>
+        <result property="level" column="level"/>
+        <result property="commissionRate" column="commission_rate"/>
+        <result property="contactName" column="contact_name"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="contactWechat" column="contact_wechat"/>
+        <result property="status" column="status"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectTalentVo">
+        select talent_id, talent_name, platform_type, platform_account, account_name,
+               fans_count, level, commission_rate, contact_name, contact_phone,
+               contact_wechat, status, del_flag, create_by, create_time, update_by, update_time, remark
+        from shop_talent
+    </sql>
+
+    <select id="selectTalentList" parameterType="com.shop.core.domain.talent.Talent" resultMap="TalentResult">
+        <include refid="selectTalentVo"/>
+        <where>
+            del_flag = '0'
+            <if test="talentName != null and talentName != ''">AND talent_name like concat('%', #{talentName}, '%')</if>
+            <if test="platformType != null and platformType != ''">AND platform_type = #{platformType}</if>
+            <if test="platformAccount != null and platformAccount != ''">AND platform_account like concat('%', #{platformAccount}, '%')</if>
+            <if test="accountName != null and accountName != ''">AND account_name like concat('%', #{accountName}, '%')</if>
+            <if test="level != null and level != ''">AND level = #{level}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="contactName != null and contactName != ''">AND contact_name like concat('%', #{contactName}, '%')</if>
+            <if test="contactPhone != null and contactPhone != ''">AND contact_phone = #{contactPhone}</if>
+            <if test="params.beginTime != null and params.beginTime != ''">AND date_format(create_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')</if>
+            <if test="params.endTime != null and params.endTime != ''">AND date_format(create_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectTalentByTalentId" parameterType="Long" resultMap="TalentResult">
+        <include refid="selectTalentVo"/> where talent_id = #{talentId}
+    </select>
+
+    <insert id="insertTalent" parameterType="com.shop.core.domain.talent.Talent" useGeneratedKeys="true" keyProperty="talentId">
+        insert into shop_talent
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="talentName != null">talent_name,</if>
+            <if test="platformType != null">platform_type,</if>
+            <if test="platformAccount != null">platform_account,</if>
+            <if test="accountName != null">account_name,</if>
+            <if test="fansCount != null">fans_count,</if>
+            <if test="level != null">level,</if>
+            <if test="commissionRate != null">commission_rate,</if>
+            <if test="contactName != null">contact_name,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="contactWechat != null">contact_wechat,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="talentName != null">#{talentName},</if>
+            <if test="platformType != null">#{platformType},</if>
+            <if test="platformAccount != null">#{platformAccount},</if>
+            <if test="accountName != null">#{accountName},</if>
+            <if test="fansCount != null">#{fansCount},</if>
+            <if test="level != null">#{level},</if>
+            <if test="commissionRate != null">#{commissionRate},</if>
+            <if test="contactName != null">#{contactName},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="contactWechat != null">#{contactWechat},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateTalent" parameterType="com.shop.core.domain.talent.Talent">
+        update shop_talent
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="talentName != null">talent_name = #{talentName},</if>
+            <if test="platformType != null">platform_type = #{platformType},</if>
+            <if test="platformAccount != null">platform_account = #{platformAccount},</if>
+            <if test="accountName != null">account_name = #{accountName},</if>
+            <if test="fansCount != null">fans_count = #{fansCount},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="commissionRate != null">commission_rate = #{commissionRate},</if>
+            <if test="contactName != null">contact_name = #{contactName},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="contactWechat != null">contact_wechat = #{contactWechat},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where talent_id = #{talentId}
+    </update>
+
+    <delete id="deleteTalentByTalentId" parameterType="Long">
+        update shop_talent set del_flag = '2' where talent_id = #{talentId}
+    </delete>
+
+    <delete id="deleteTalentByTalentIds" parameterType="String">
+        update shop_talent set del_flag = '2' where talent_id in
+        <foreach collection="array" item="talentId" open="(" separator="," close=")">#{talentId}</foreach>
+    </delete>
+
+    <select id="checkTalentUnique" resultMap="TalentResult">
+        <include refid="selectTalentVo"/>
+        where del_flag = '0' and platform_account = #{platformAccount} and platform_type = #{platformType} limit 1
+    </select>
+</mapper>
