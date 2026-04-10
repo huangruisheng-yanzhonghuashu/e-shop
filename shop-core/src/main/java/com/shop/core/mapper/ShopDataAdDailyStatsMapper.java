@@ -1,18 +1,18 @@
-package com.shop.core.mapper.shop;
+package com.shop.core.mapper;
 
 import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Param;
 
-import com.shop.core.domain.shop.DataAdDailyStats;
+import com.shop.core.domain.DataAdDailyStats;
 
 /**
  * 投放数据每日统计Mapper接口
  * 
  * @author shop
  */
-public interface DataAdDailyStatsMapper
+public interface ShopDataAdDailyStatsMapper
 {
     /**
      * 查询投放数据每日统计列表

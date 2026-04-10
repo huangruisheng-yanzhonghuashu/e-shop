@@ -11,17 +11,17 @@ insert into sys_menu values('3000', '素材中心', '0', '6', 'video', null, '',
 -- ----------------------------
 -- 2、素材库二级菜单
 -- ----------------------------
-insert into sys_menu values('3001', '素材库', '3000', '1', 'material', 'video/material/index', '', '', 1, 0, 'C', '0', '0', 'video:material:list', 'image', 'admin', sysdate(), '', null, '素材库菜单');
+insert into sys_menu values('3001', '素材库', '3000', '1', 'material', 'shop/video/material/index', '', '', 1, 0, 'C', '0', '0', 'video:material:list', 'image', 'admin', sysdate(), '', null, '素材库菜单');
 
 -- ----------------------------
 -- 3、模板管理二级菜单
 -- ----------------------------
-insert into sys_menu values('3002', '模板管理', '3000', '2', 'template', 'video/template/index', '', '', 1, 0, 'C', '0', '0', 'video:template:list', 'documentation', 'admin', sysdate(), '', null, '模板管理菜单');
+insert into sys_menu values('3002', '模板管理', '3000', '2', 'template', 'shop/video/template/index', '', '', 1, 0, 'C', '0', '0', 'video:template:list', 'documentation', 'admin', sysdate(), '', null, '模板管理菜单');
 
 -- ----------------------------
 -- 4、生成视频二级菜单
 -- ----------------------------
-insert into sys_menu values('3003', '生成视频', '3000', '3', 'generated', 'video/generated/index', '', '', 1, 0, 'C', '0', '0', 'video:generated:list', 'video', 'admin', sysdate(), '', null, '生成视频菜单');
+insert into sys_menu values('3003', '生成视频', '3000', '3', 'generated', 'shop/video/generated/index', '', '', 1, 0, 'C', '0', '0', 'video:generated:list', 'video', 'admin', sysdate(), '', null, '生成视频菜单');
 
 -- ----------------------------
 -- 5、素材库按钮权限

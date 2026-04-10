@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.core.mapper.shop.VideoTemplateMapper">
+
+    <resultMap type="com.shop.core.domain.shop.VideoTemplate" id="VideoTemplateResult">
+        <id property="templateId" column="template_id"/>
+        <result property="templateName" column="template_name"/>
+        <result property="category" column="category"/>
+        <result property="script" column="script"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectVideoTemplateVo">
+        select template_id, template_name, category, script, remark, create_by, create_time, update_by, update_time
+        from video_template
+    </sql>
+
+    <select id="selectVideoTemplateList" parameterType="com.shop.core.domain.shop.VideoTemplate" resultMap="VideoTemplateResult">
+        <include refid="selectVideoTemplateVo"/>
+        <where>
+            <if test="templateName != null and templateName != ''">
+                and template_name like concat('%', #{templateName}, '%')
+            </if>
+            <if test="category != null and category != ''">
+                and category = #{category}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectVideoTemplateById" parameterType="Long" resultMap="VideoTemplateResult">
+        <include refid="selectVideoTemplateVo"/>
+        where template_id = #{templateId}
+    </select>
+
+    <insert id="insertVideoTemplate" parameterType="com.shop.core.domain.shop.VideoTemplate" useGeneratedKeys="true" keyProperty="templateId">
+        insert into video_template
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="templateName != null and templateName != ''">template_name,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="script != null and script != ''">script,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="templateName != null and templateName != ''">#{templateName},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="script != null and script != ''">#{script},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateVideoTemplate" parameterType="com.shop.core.domain.shop.VideoTemplate">
+        update video_template
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="templateName != null and templateName != ''">template_name = #{templateName},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="script != null">script = #{script},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where template_id = #{templateId}
+    </update>
+
+    <delete id="deleteVideoTemplateById" parameterType="Long">
+        delete from video_template where template_id = #{templateId}
+    </delete>
+
+    <delete id="deleteVideoTemplateByIds">
+        delete from video_template where template_id in
+        <foreach item="templateId" collection="array" open="(" separator="," close=")">
+            #{templateId}
+        </foreach>
+    </delete>
+
+</mapper>

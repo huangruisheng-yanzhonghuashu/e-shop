@@ -125,6 +125,8 @@
 
 <script setup name="VideoGenerated">
 import { Filter, VideoCamera, Download, Delete } from '@element-plus/icons-vue'
+import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
+import { listGenerated, delGenerated, addGenerated } from "@/api/shop/videoGenerated"
 
 const { proxy } = getCurrentInstance()
 
@@ -155,23 +157,11 @@ const importForm = reactive({
 /** 查询视频列表 */
 function getList() {
   loading.value = true
-  // 模拟数据
-  videoList.value = [
-    {
-      videoId: 1,
-      videoName: '耳机销售视频_001',
-      status: 'completed',
-      createTime: '2026/4/6 11:21:47'
-    },
-    {
-      videoId: 2,
-      videoName: '耳机销售视频_002',
-      status: 'completed',
-      createTime: '2026/4/6 11:21:47'
-    }
-  ]
-  total.value = videoList.value.length
-  loading.value = false
+  listGenerated(queryParams.value).then(res => {
+    loading.value = false
+    videoList.value = res.data
+    total.value = res.total
+  })
 }
 
 /** 搜索按钮操作 */
@@ -209,15 +199,15 @@ function confirmImport() {
     proxy.$modal.msgError('请输入视频名称')
     return
   }
-  videoList.value.unshift({
-    videoId: Date.now(),
+  const data = {
     videoName: importForm.videoName,
-    status: 'completed',
-    createTime: new Date().toLocaleString()
+    status: '1'
+  }
+  addGenerated(data).then(() => {
+    importDialogVisible.value = false
+    getList()
+    proxy.$modal.msgSuccess('导入成功')
   })
-  total.value = videoList.value.length
-  importDialogVisible.value = false
-  proxy.$modal.msgSuccess('导入成功')
 }
 
 /** 下载视频 */
@@ -229,17 +219,9 @@ function handleDownload(row) {
 function handleDelete(row) {
   const videoIds = row.videoId || ids.value
   proxy.$modal.confirm('是否确认删除视频编号为"' + videoIds + '"的数据项？').then(function() {
-    if (Array.isArray(videoIds)) {
-      videoList.value = videoList.value.filter(item => !videoIds.includes(item.videoId))
-    } else {
-      const index = videoList.value.findIndex(item => item.videoId === row.videoId)
-      if (index > -1) {
-        videoList.value.splice(index, 1)
-      }
-    }
-    total.value = videoList.value.length
-    return Promise.resolve()
+    return delGenerated(videoIds)
   }).then(() => {
+    getList()
     proxy.$modal.msgSuccess("删除成功")
   }).catch(() => {})
 }

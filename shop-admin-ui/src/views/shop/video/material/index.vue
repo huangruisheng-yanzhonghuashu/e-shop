@@ -195,6 +195,7 @@
 <script setup name="VideoMaterial">
 import { MagicStick, Filter, Picture, Download, User, OfficeBuilding, Goods, View, Document } from '@element-plus/icons-vue'
 import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
+import { listMaterial, getMaterial, delMaterial, addMaterial, updateMaterial } from "@/api/shop/videoMaterial"
 
 const { proxy } = getCurrentInstance()
 
@@ -252,43 +253,11 @@ function getMaterialTypeLabel(type) {
 /** 查询素材列表 */
 function getList() {
   loading.value = true
-  // 模拟数据
-  materialList.value = [
-    {
-      materialId: 1,
-      materialName: '人像素材_01',
-      materialType: 'portrait',
-      thumbnail: '',
-      metadata: '时长: 3.5s 分辨率: 1920x1080',
-      createTime: '2026-04-06 11:21:47'
-    },
-    {
-      materialId: 2,
-      materialName: '背景素材_渐变蓝',
-      materialType: 'background',
-      thumbnail: '',
-      metadata: '时长: 10.0s 分辨率: 1920x1080',
-      createTime: '2026-04-06 11:21:47'
-    },
-    {
-      materialId: 3,
-      materialName: '产品展示_耳机特写',
-      materialType: 'product',
-      thumbnail: '',
-      metadata: '时长: 8.2s 分辨率: 1920x1080',
-      createTime: '2026-04-06 11:21:47'
-    },
-    {
-      materialId: 4,
-      materialName: '使用场景_户外运动',
-      materialType: 'scene',
-      thumbnail: '',
-      metadata: '时长: 6.5s 分辨率: 1920x1080',
-      createTime: '2026-04-06 11:21:47'
-    }
-  ]
-  total.value = materialList.value.length
-  loading.value = false
+  listMaterial(queryParams.value).then(res => {
+    loading.value = false
+    materialList.value = res.data
+    total.value = res.total
+  })
 }
 
 /** 搜索按钮操作 */
@@ -342,9 +311,19 @@ function handleFileChange(file) {
 function submitForm() {
   proxy.$refs["materialRef"].validate(valid => {
     if (valid) {
-      proxy.$modal.msgSuccess("添加成功")
-      open.value = false
-      getList()
+      if (form.value.materialId != undefined) {
+        updateMaterial(form.value).then(response => {
+          proxy.$modal.msgSuccess("修改成功")
+          open.value = false
+          getList()
+        })
+      } else {
+        addMaterial(form.value).then(response => {
+          proxy.$modal.msgSuccess("新增成功")
+          open.value = false
+          getList()
+        })
+      }
     }
   })
 }
@@ -403,13 +382,9 @@ function handleDownload(row) {
 function handleDelete(row) {
   const materialIds = row.materialId || ids.value
   proxy.$modal.confirm('是否确认删除素材编号为"' + materialIds + '"的数据项？').then(function() {
-    const index = materialList.value.findIndex(item => item.materialId === row.materialId)
-    if (index > -1) {
-      materialList.value.splice(index, 1)
-    }
-    total.value = materialList.value.length
-    return Promise.resolve()
+    return delMaterial(materialIds)
   }).then(() => {
+    getList()
     proxy.$modal.msgSuccess("删除成功")
   }).catch(() => {})
 }
@@ -418,10 +393,9 @@ function handleDelete(row) {
 function handleBatchDelete() {
   const materialIds = ids.value
   proxy.$modal.confirm('是否确认删除选中的' + materialIds.length + '个素材？').then(function() {
-    materialList.value = materialList.value.filter(item => !materialIds.includes(item.materialId))
-    total.value = materialList.value.length
-    return Promise.resolve()
+    return delMaterial(materialIds)
   }).then(() => {
+    getList()
     proxy.$modal.msgSuccess("删除成功")
   }).catch(() => {})
 }

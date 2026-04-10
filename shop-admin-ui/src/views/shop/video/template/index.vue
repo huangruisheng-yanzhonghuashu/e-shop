@@ -140,6 +140,8 @@
 
 <script setup name="VideoTemplate">
 import { Filter, Document } from '@element-plus/icons-vue'
+import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
+import { listTemplate, getTemplate, delTemplate, addTemplate, updateTemplate } from "@/api/shop/videoTemplate"
 
 const { proxy } = getCurrentInstance()
 
@@ -193,32 +195,11 @@ function getCategoryType(category) {
 /** 查询模板列表 */
 function getList() {
   loading.value = true
-  // 模拟数据
-  templateList.value = [
-    {
-      templateId: 1,
-      templateName: '耳机销售模板V1',
-      category: 'electronics',
-      script: '【开场】震撼音效展示 → 【产品】外观特写 → 【功能】降噪演示 → 【结尾】购买引导',
-      createTime: '2026-04-06 11:21:47'
-    },
-    {
-      templateId: 2,
-      templateName: '按摩椅推广模板',
-      category: 'health',
-      script: '【痛点】疲劳场景 → 【解决方案】产品展示 → 【体验】舒适按摩 → 【行动】限时优惠',
-      createTime: '2026-04-06 11:21:47'
-    },
-    {
-      templateId: 3,
-      templateName: '数码产品通用模板',
-      category: 'general',
-      script: '【吸引】问题引入 → 【介绍】产品特点 → 【证明】用户评价 → 【转化】促销信息',
-      createTime: '2026-04-06 11:21:47'
-    }
-  ]
-  total.value = templateList.value.length
-  loading.value = false
+  listTemplate(queryParams.value).then(res => {
+    loading.value = false
+    templateList.value = res.data
+    total.value = res.total
+  })
 }
 
 /** 搜索按钮操作 */
@@ -276,20 +257,18 @@ function submitForm() {
   proxy.$refs["templateRef"].validate(valid => {
     if (valid) {
       if (form.value.templateId != undefined) {
-        const index = templateList.value.findIndex(item => item.templateId === form.value.templateId)
-        if (index > -1) {
-          templateList.value[index] = { ...form.value }
-        }
-        proxy.$modal.msgSuccess("修改成功")
+        updateTemplate(form.value).then(response => {
+          proxy.$modal.msgSuccess("修改成功")
+          open.value = false
+          getList()
+        })
       } else {
-        form.value.templateId = Date.now()
-        form.value.createTime = new Date().toISOString()
-        templateList.value.unshift({ ...form.value })
-        total.value = templateList.value.length
-        proxy.$modal.msgSuccess("新增成功")
+        addTemplate(form.value).then(response => {
+          proxy.$modal.msgSuccess("新增成功")
+          open.value = false
+          getList()
+        })
       }
-      open.value = false
-      getList()
     }
   })
 }
@@ -298,17 +277,9 @@ function submitForm() {
 function handleDelete(row) {
   const templateIds = row.templateId || ids.value
   proxy.$modal.confirm('是否确认删除模板编号为"' + templateIds + '"的数据项？').then(function() {
-    if (Array.isArray(templateIds)) {
-      templateList.value = templateList.value.filter(item => !templateIds.includes(item.templateId))
-    } else {
-      const index = templateList.value.findIndex(item => item.templateId === row.templateId)
-      if (index > -1) {
-        templateList.value.splice(index, 1)
-      }
-    }
-    total.value = templateList.value.length
-    return Promise.resolve()
+    return delTemplate(templateIds)
   }).then(() => {
+    getList()
     proxy.$modal.msgSuccess("删除成功")
   }).catch(() => {})
 }
@@ -317,10 +288,9 @@ function handleDelete(row) {
 function handleBatchDelete() {
   const templateIds = ids.value
   proxy.$modal.confirm('是否确认删除选中的' + templateIds.length + '个模板？').then(function() {
-    templateList.value = templateList.value.filter(item => !templateIds.includes(item.templateId))
-    total.value = templateList.value.length
-    return Promise.resolve()
+    return delTemplate(templateIds)
   }).then(() => {
+    getList()
     proxy.$modal.msgSuccess("删除成功")
   }).catch(() => {})
 }

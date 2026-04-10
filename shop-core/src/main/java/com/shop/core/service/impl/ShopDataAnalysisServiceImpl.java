@@ -10,8 +10,8 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.shop.core.domain.shop.DataAdDailyStats;
-import com.shop.core.mapper.shop.DataAdDailyStatsMapper;
+import com.shop.core.domain.DataAdDailyStats;
+import com.shop.core.mapper.ShopDataAdDailyStatsMapper;
 import com.shop.core.service.IShopDataAnalysisService;
 
 /**
@@ -23,7 +23,7 @@ import com.shop.core.service.IShopDataAnalysisService;
 public class ShopDataAnalysisServiceImpl implements IShopDataAnalysisService
 {
     @Autowired
-    private DataAdDailyStatsMapper dataAdDailyStatsMapper;
+    private ShopDataAdDailyStatsMapper dataAdDailyStatsMapper;
 
     /**
      * 获取投放数据统计

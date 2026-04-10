@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.core.mapper.shop.VideoMaterialMapper">
+
+    <resultMap type="com.shop.core.domain.shop.VideoMaterial" id="VideoMaterialResult">
+        <id property="materialId" column="material_id"/>
+        <result property="materialName" column="material_name"/>
+        <result property="materialType" column="material_type"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="thumbnail" column="thumbnail"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="duration" column="duration"/>
+        <result property="resolution" column="resolution"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectVideoMaterialVo">
+        select material_id, material_name, material_type, file_url, thumbnail, file_size, duration, resolution, remark, create_by, create_time, update_by, update_time
+        from video_material
+    </sql>
+
+    <select id="selectVideoMaterialList" parameterType="com.shop.core.domain.shop.VideoMaterial" resultMap="VideoMaterialResult">
+        <include refid="selectVideoMaterialVo"/>
+        <where>
+            <if test="materialName != null and materialName != ''">
+                and material_name like concat('%', #{materialName}, '%')
+            </if>
+            <if test="materialType != null and materialType != ''">
+                and material_type = #{materialType}
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''">
+                and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectVideoMaterialById" parameterType="Long" resultMap="VideoMaterialResult">
+        <include refid="selectVideoMaterialVo"/>
+        where material_id = #{materialId}
+    </select>
+
+    <insert id="insertVideoMaterial" parameterType="com.shop.core.domain.shop.VideoMaterial" useGeneratedKeys="true" keyProperty="materialId">
+        insert into video_material
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="materialName != null and materialName != ''">material_name,</if>
+            <if test="materialType != null and materialType != ''">material_type,</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url,</if>
+            <if test="thumbnail != null and thumbnail != ''">thumbnail,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="duration != null">duration,</if>
+            <if test="resolution != null and resolution != ''">resolution,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="materialName != null and materialName != ''">#{materialName},</if>
+            <if test="materialType != null and materialType != ''">#{materialType},</if>
+            <if test="fileUrl != null and fileUrl != ''">#{fileUrl},</if>
+            <if test="thumbnail != null and thumbnail != ''">#{thumbnail},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="duration != null">#{duration},</if>
+            <if test="resolution != null and resolution != ''">#{resolution},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateVideoMaterial" parameterType="com.shop.core.domain.shop.VideoMaterial">
+        update video_material
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="materialName != null and materialName != ''">material_name = #{materialName},</if>
+            <if test="materialType != null and materialType != ''">material_type = #{materialType},</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url = #{fileUrl},</if>
+            <if test="thumbnail != null">thumbnail = #{thumbnail},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="resolution != null">resolution = #{resolution},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where material_id = #{materialId}
+    </update>
+
+    <delete id="deleteVideoMaterialById" parameterType="Long">
+        delete from video_material where material_id = #{materialId}
+    </delete>
+
+    <delete id="deleteVideoMaterialByIds">
+        delete from video_material where material_id in
+        <foreach item="materialId" collection="array" open="(" separator="," close=")">
+            #{materialId}
+        </foreach>
+    </delete>
+
+</mapper>

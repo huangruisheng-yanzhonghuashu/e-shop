@@ -3,7 +3,7 @@ package com.shop.core.service;
 import java.util.List;
 import java.util.Map;
 
-import com.shop.core.domain.shop.DataAdDailyStats;
+import com.shop.core.domain.DataAdDailyStats;
 
 /**
  * 投放数据分析Service接口

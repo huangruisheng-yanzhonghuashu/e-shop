@@ -3,7 +3,7 @@ package com.shop.web.controller.shop;
 import java.util.List;
 import java.util.Map;
 
-import com.shop.core.domain.shop.DataAdDailyStats;
+import com.shop.core.domain.DataAdDailyStats;
 import com.shop.core.service.IShopDataAnalysisService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;

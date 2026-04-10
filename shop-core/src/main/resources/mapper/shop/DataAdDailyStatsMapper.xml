@@ -2,9 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.shop.core.mapper.shop.DataAdDailyStatsMapper">
+<mapper namespace="com.shop.core.mapper.ShopDataAdDailyStatsMapper">
 
-    <resultMap type="com.shop.core.domain.shop.DataAdDailyStats" id="DataAdDailyStatsResult">
+    <resultMap type="com.shop.core.domain.DataAdDailyStats" id="DataAdDailyStatsResult">
         <id property="statsId" column="stats_id"/>
         <result property="deliveryId" column="delivery_id"/>
         <result property="statDate" column="stat_date"/>
@@ -31,7 +31,7 @@
         from data_ad_daily_stats
     </sql>
 
-    <select id="selectDataAdDailyStatsList" parameterType="com.shop.core.domain.shop.DataAdDailyStats" resultMap="DataAdDailyStatsResult">
+    <select id="selectDataAdDailyStatsList" parameterType="com.shop.core.domain.DataAdDailyStats" resultMap="DataAdDailyStatsResult">
         <include refid="selectDataAdDailyStatsVo"/>
         <where>
             <if test="deliveryId != null">
@@ -78,7 +78,7 @@
         </where>
     </select>
 
-    <insert id="insertDataAdDailyStats" parameterType="com.shop.core.domain.shop.DataAdDailyStats">
+    <insert id="insertDataAdDailyStats" parameterType="com.shop.core.domain.DataAdDailyStats">
         insert into data_ad_daily_stats
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="deliveryId != null">delivery_id,</if>
@@ -118,7 +118,7 @@
         </trim>
     </insert>
 
-    <update id="updateDataAdDailyStats" parameterType="com.shop.core.domain.shop.DataAdDailyStats">
+    <update id="updateDataAdDailyStats" parameterType="com.shop.core.domain.DataAdDailyStats">
         update data_ad_daily_stats
         <trim prefix="SET" suffixOverrides=",">
             <if test="spendAmount != null">spend_amount = #{spendAmount},</if>

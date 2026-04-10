@@ -1,4 +1,4 @@
-package com.shop.core.domain.shop;
+package com.shop.core.domain;
 
 import java.math.BigDecimal;
 import java.util.Date;
