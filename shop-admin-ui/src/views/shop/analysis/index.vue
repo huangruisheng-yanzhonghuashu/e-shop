@@ -293,7 +293,7 @@ import { ref, reactive, onMounted, onUnmounted, nextTick, getCurrentInstance } f
 import { Money, VideoPlay, ShoppingCart, TrendCharts, DataLine, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import { getAnalysisStats, getTrendData, getOrderList as getOrderListApi, getIncomeExpenseList as getIncomeExpenseListApi, getOrderStats, getIncomeStats } from '@/api/shop/analysis'
-import { parseTime } from '@/utils/ruoyi'
+import { parseTime } from '@/utils/shop'
 
 const { proxy } = getCurrentInstance()
 
