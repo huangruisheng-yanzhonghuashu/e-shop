@@ -167,7 +167,7 @@ const handleAction = (type) => {
     material: '/video/material',
     generate: '/video/generate',
     shop: '/shop/manage',
-    analysis: '/data/analysis'
+    analysis: '/shop/analysis'
   }
   
   const path = actionMap[type]

@@ -56,7 +56,7 @@ export function exportProduct(query) {
 // 查询商品分类列表
 export function listCategory(query) {
   return request({
-    url: '/shop/category/list',
+    url: '/shop/product/category/list',
     method: 'get',
     params: query
   })
@@ -65,7 +65,7 @@ export function listCategory(query) {
 // 查询商品来源平台列表
 export function listPlatform(query) {
   return request({
-    url: '/shop/platform/list',
+    url: '/shop/product/platform/list',
     method: 'get',
     params: query
   })

@@ -26,7 +26,7 @@ import com.shop.common.core.page.TableDataInfo;
  * @author shop
  */
 @RestController
-@RequestMapping("/shop/category")
+@RequestMapping("/shop/product/category")
 public class ShopProductCategoryController extends BaseController
 {
     @Autowired

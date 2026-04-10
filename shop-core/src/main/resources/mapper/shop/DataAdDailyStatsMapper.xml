@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.core.mapper.shop.DataAdDailyStatsMapper">
+
+    <resultMap type="com.shop.core.domain.shop.DataAdDailyStats" id="DataAdDailyStatsResult">
+        <id property="statsId" column="stats_id"/>
+        <result property="deliveryId" column="delivery_id"/>
+        <result property="statDate" column="stat_date"/>
+        <result property="platform" column="platform"/>
+        <result property="spendAmount" column="spend_amount"/>
+        <result property="impressions" column="impressions"/>
+        <result property="clicks" column="clicks"/>
+        <result property="ctr" column="ctr"/>
+        <result property="videoViews" column="video_views"/>
+        <result property="videoCompletes" column="video_completes"/>
+        <result property="completionRate" column="completion_rate"/>
+        <result property="ordersCount" column="orders_count"/>
+        <result property="ordersAmount" column="orders_amount"/>
+        <result property="commissionAmount" column="commission_amount"/>
+        <result property="roi" column="roi"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectDataAdDailyStatsVo">
+        select stats_id, delivery_id, stat_date, platform, spend_amount, impressions, clicks, ctr,
+               video_views, video_completes, completion_rate, orders_count, orders_amount, commission_amount, roi,
+               create_time, update_time
+        from data_ad_daily_stats
+    </sql>
+
+    <select id="selectDataAdDailyStatsList" parameterType="com.shop.core.domain.shop.DataAdDailyStats" resultMap="DataAdDailyStatsResult">
+        <include refid="selectDataAdDailyStatsVo"/>
+        <where>
+            <if test="deliveryId != null">
+                and delivery_id = #{deliveryId}
+            </if>
+            <if test="statDate != null">
+                and stat_date = #{statDate}
+            </if>
+            <if test="platform != null and platform != ''">
+                and platform = #{platform}
+            </if>
+        </where>
+        order by stat_date desc
+    </select>
+
+    <select id="selectStatsByDateRange" resultMap="DataAdDailyStatsResult">
+        <include refid="selectDataAdDailyStatsVo"/>
+        <where>
+            <if test="startDate != null and startDate != ''">
+                and stat_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                and stat_date &lt;= #{endDate}
+            </if>
+        </where>
+        order by stat_date asc
+    </select>
+
+    <select id="selectSummaryStats" resultType="java.util.HashMap">
+        select
+            IFNULL(SUM(spend_amount), 0) as totalSpend,
+            IFNULL(AVG(completion_rate), 0) as avgCompletionRate,
+            IFNULL(SUM(orders_count), 0) as totalOrders,
+            IFNULL(SUM(commission_amount), 0) as commissionIncome,
+            IFNULL(AVG(roi), 0) as avgRoi
+        from data_ad_daily_stats
+        <where>
+            <if test="startDate != null and startDate != ''">
+                and stat_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                and stat_date &lt;= #{endDate}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertDataAdDailyStats" parameterType="com.shop.core.domain.shop.DataAdDailyStats">
+        insert into data_ad_daily_stats
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deliveryId != null">delivery_id,</if>
+            <if test="statDate != null">stat_date,</if>
+            <if test="platform != null">platform,</if>
+            <if test="spendAmount != null">spend_amount,</if>
+            <if test="impressions != null">impressions,</if>
+            <if test="clicks != null">clicks,</if>
+            <if test="ctr != null">ctr,</if>
+            <if test="videoViews != null">video_views,</if>
+            <if test="videoCompletes != null">video_completes,</if>
+            <if test="completionRate != null">completion_rate,</if>
+            <if test="ordersCount != null">orders_count,</if>
+            <if test="ordersAmount != null">orders_amount,</if>
+            <if test="commissionAmount != null">commission_amount,</if>
+            <if test="roi != null">roi,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deliveryId != null">#{deliveryId},</if>
+            <if test="statDate != null">#{statDate},</if>
+            <if test="platform != null">#{platform},</if>
+            <if test="spendAmount != null">#{spendAmount},</if>
+            <if test="impressions != null">#{impressions},</if>
+            <if test="clicks != null">#{clicks},</if>
+            <if test="ctr != null">#{ctr},</if>
+            <if test="videoViews != null">#{videoViews},</if>
+            <if test="videoCompletes != null">#{videoCompletes},</if>
+            <if test="completionRate != null">#{completionRate},</if>
+            <if test="ordersCount != null">#{ordersCount},</if>
+            <if test="ordersAmount != null">#{ordersAmount},</if>
+            <if test="commissionAmount != null">#{commissionAmount},</if>
+            <if test="roi != null">#{roi},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDataAdDailyStats" parameterType="com.shop.core.domain.shop.DataAdDailyStats">
+        update data_ad_daily_stats
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="spendAmount != null">spend_amount = #{spendAmount},</if>
+            <if test="impressions != null">impressions = #{impressions},</if>
+            <if test="clicks != null">clicks = #{clicks},</if>
+            <if test="ctr != null">ctr = #{ctr},</if>
+            <if test="videoViews != null">video_views = #{videoViews},</if>
+            <if test="videoCompletes != null">video_completes = #{videoCompletes},</if>
+            <if test="completionRate != null">completion_rate = #{completionRate},</if>
+            <if test="ordersCount != null">orders_count = #{ordersCount},</if>
+            <if test="ordersAmount != null">orders_amount = #{ordersAmount},</if>
+            <if test="commissionAmount != null">commission_amount = #{commissionAmount},</if>
+            <if test="roi != null">roi = #{roi},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where stats_id = #{statsId}
+    </update>
+
+    <delete id="deleteDataAdDailyStatsById" parameterType="Long">
+        delete from data_ad_daily_stats where stats_id = #{statsId}
+    </delete>
+
+</mapper>
