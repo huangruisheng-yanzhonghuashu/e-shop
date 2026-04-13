@@ -95,6 +95,11 @@ public class TalentOrder extends BaseEntity {
     private Date settleTime;
 
     /**
+     * 删除标志（0代表存在 2代表删除）
+     */
+    private String delFlag;
+
+    /**
      * 达人信息（非数据库字段）
      */
     private Talent talent;
@@ -203,6 +208,14 @@ public class TalentOrder extends BaseEntity {
         this.settleTime = settleTime;
     }
 
+    public String getDelFlag() {
+        return delFlag;
+    }
+
+    public void setDelFlag(String delFlag) {
+        this.delFlag = delFlag;
+    }
+
     public Talent getTalent() {
         return talent;
     }
@@ -227,6 +240,7 @@ public class TalentOrder extends BaseEntity {
                 .append("orderStatus", getOrderStatus())
                 .append("orderTime", getOrderTime())
                 .append("settleTime", getSettleTime())
+                .append("delFlag", getDelFlag())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

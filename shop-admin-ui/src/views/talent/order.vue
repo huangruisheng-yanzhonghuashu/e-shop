@@ -1,63 +1,57 @@
 <template>
-  <div class="talent-order-container">
-    <!-- 搜索栏 -->
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
-      <el-form-item label="订单编号" prop="orderNo">
-        <el-input v-model="queryParams.orderNo" placeholder="请输入订单编号" clearable @keyup.enter.native="handleQuery" />
-      </el-form-item>
-      <el-form-item label="达人" prop="talentId">
-        <el-select v-model="queryParams.talentId" placeholder="请选择达人" clearable filterable style="width: 180px">
-          <el-option
-            v-for="item in talentOptions"
-            :key="item.talentId"
-            :label="item.talentName"
-            :value="item.talentId"
+  <div class="app-container">
+    <!-- 筛选条件 -->
+    <el-card class="filter-card">
+      <template #header>
+        <div class="card-header">
+          <el-icon><Filter /></el-icon>
+          <span>筛选条件</span>
+        </div>
+      </template>
+      <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="100px">
+        <el-form-item label="订单编号" prop="orderNo">
+          <el-input v-model="queryParams.orderNo" placeholder="请输入订单编号" clearable style="width: 180px" @keyup.enter="handleQuery" />
+        </el-form-item>
+        <el-form-item label="达人" prop="talentId">
+          <el-select v-model="queryParams.talentId" placeholder="请选择达人" clearable filterable style="width: 180px">
+            <el-option
+              v-for="item in talentOptions"
+              :key="item.talentId"
+              :label="item.talentName"
+              :value="item.talentId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="商品名称" prop="productName">
+          <el-input v-model="queryParams.productName" placeholder="请输入商品名称" clearable style="width: 180px" @keyup.enter="handleQuery" />
+        </el-form-item>
+        <el-form-item label="订单状态" prop="orderStatus">
+          <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable style="width: 130px">
+            <el-option label="待结算" value="0" />
+            <el-option label="已结算" value="1" />
+            <el-option label="已退款" value="2" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="下单时间" prop="orderTimeRange">
+          <el-date-picker
+            v-model="queryParams.orderTimeRange"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            value-format="YYYY-MM-DD"
+            style="width: 240px"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="商品名称" prop="productName">
-        <el-input v-model="queryParams.productName" placeholder="请输入商品名称" clearable @keyup.enter.native="handleQuery" />
-      </el-form-item>
-      <el-form-item label="订单状态" prop="orderStatus">
-        <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable style="width: 130px">
-          <el-option label="待结算" value="0" />
-          <el-option label="已结算" value="1" />
-          <el-option label="已退款" value="2" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="下单时间" prop="orderTimeRange">
-        <el-date-picker
-          v-model="queryParams.orderTimeRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="yyyy-MM-dd"
-          style="width: 220px"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
-
-    <!-- 操作按钮栏 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd" v-hasPermi="['talent:order:add']">新增订单</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="success" plain icon="el-icon-check" size="mini" :disabled="multiple" @click="handleBatchSettle" v-hasPermi="['talent:order:settle']">批量结算</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['talent:order:export']">导出</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
+        </el-form-item>
+        <el-form-item>
+          <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+          <el-button type="primary" icon="Search" @click="handleQuery">筛选</el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
 
     <!-- 统计卡片 -->
-    <el-row :gutter="15" class="statistics-row" style="margin-bottom: 15px;">
+    <el-row :gutter="15" class="statistics-row" style="margin-bottom: 20px;">
       <el-col :span="6">
         <el-card shadow="hover" class="stat-card">
           <div class="stat-label">订单总数</div>
@@ -84,61 +78,84 @@
       </el-col>
     </el-row>
 
-    <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="订单编号" align="center" prop="orderNo" width="180" :show-overflow-tooltip="true" />
-      <el-table-column label="达人" align="center" prop="talentName" width="120" />
-      <el-table-column label="商品名称" align="left" prop="productName" min-width="200" :show-overflow-tooltip="true" />
-      <el-table-column label="订单金额" align="center" prop="orderAmount" width="100">
-        <template slot-scope="scope">
-          <span style="color: #f56c6c; font-weight: bold;">¥{{ scope.row.orderAmount }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="佣金" align="center" width="120">
-        <template slot-scope="scope">
-          <div style="color: #67c23a;">¥{{ scope.row.commissionAmount }}</div>
-          <div style="font-size: 12px; color: #909399;">{{ scope.row.commissionRate }}%</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="订单状态" align="center" prop="orderStatus" width="100">
-        <template slot-scope="scope">
-          <el-tag :type="scope.row.orderStatus === '0' ? 'warning' : scope.row.orderStatus === '1' ? 'success' : 'info'">
-            {{ scope.row.orderStatus === '0' ? '待结算' : scope.row.orderStatus === '1' ? '已结算' : '已退款' }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="下单时间" align="center" prop="orderTime" width="150">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.orderTime) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="结算时间" align="center" prop="settleTime" width="150">
-        <template slot-scope="scope">
-          <span v-if="scope.row.settleTime">{{ parseTime(scope.row.settleTime) }}</span>
-          <span v-else class="text-muted">-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
-        <template slot-scope="scope">
-          <el-button 
-            v-if="scope.row.orderStatus === '0'" 
-            size="mini" 
-            type="text" 
-            icon="el-icon-check" 
-            @click="handleSettle(scope.row)" 
-            v-hasPermi="['talent:order:settle']"
-          >结算</el-button>
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['talent:order:edit']">修改</el-button>
-          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['talent:order:remove']">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <!-- 订单列表 -->
+    <el-card class="list-card">
+      <template #header>
+        <div class="card-header">
+          <span>订单列表</span>
+        </div>
+      </template>
 
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+      <!-- 操作按钮栏 -->
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
+          <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['talent:order:add']">新增订单</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button type="success" plain icon="Check" :disabled="multiple" @click="handleBatchSettle" v-hasPermi="['talent:order:settle']">批量结算</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['talent:order:export']">导出</el-button>
+        </el-col>
+        <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      </el-row>
+
+      <!-- 数据表格 -->
+      <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="订单编号" align="center" prop="orderNo" width="180" :show-overflow-tooltip="true" />
+        <el-table-column label="达人" align="center" prop="talentName" width="120" />
+        <el-table-column label="商品名称" align="left" prop="productName" min-width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="订单金额" align="center" prop="orderAmount" width="100">
+          <template #default="{ row }">
+            <span style="color: #f56c6c; font-weight: bold;">¥{{ row.orderAmount }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="佣金" align="center" width="120">
+          <template #default="{ row }">
+            <div style="color: #67c23a;">¥{{ row.commissionAmount }}</div>
+            <div style="font-size: 12px; color: #909399;">{{ row.commissionRate }}%</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="订单状态" align="center" prop="orderStatus" width="100">
+          <template #default="{ row }">
+            <el-tag :type="row.orderStatus === '0' ? 'warning' : row.orderStatus === '1' ? 'success' : 'info'">
+              {{ row.orderStatus === '0' ? '待结算' : row.orderStatus === '1' ? '已结算' : '已退款' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="下单时间" align="center" prop="orderTime" width="150">
+          <template #default="{ row }">
+            <span>{{ parseTime(row.orderTime) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="结算时间" align="center" prop="settleTime" width="150">
+          <template #default="{ row }">
+            <span v-if="row.settleTime">{{ parseTime(row.settleTime) }}</span>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
+          <template #default="{ row }">
+            <el-button 
+              v-if="row.orderStatus === '0'" 
+              link
+              type="primary" 
+              icon="Check" 
+              @click="handleSettle(row)" 
+              v-hasPermi="['talent:order:settle']"
+            >结算</el-button>
+            <el-button link type="primary" icon="Edit" @click="handleUpdate(row)" v-hasPermi="['talent:order:edit']">修改</el-button>
+            <el-button link type="primary" icon="Delete" @click="handleDelete(row)" v-hasPermi="['talent:order:remove']">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+    </el-card>
 
     <!-- 添加或修改订单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="650px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="650px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="订单编号" prop="orderNo">
           <el-input v-model="form.orderNo" placeholder="请输入订单编号" :disabled="form.orderId != null" />
@@ -195,12 +212,12 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="下单时间" prop="orderTime">
-              <el-date-picker v-model="form.orderTime" type="datetime" placeholder="选择下单时间" style="width: 100%" value-format="yyyy-MM-dd HH:mm:ss" />
+              <el-date-picker v-model="form.orderTime" type="datetime" placeholder="选择下单时间" style="width: 100%" value-format="YYYY-MM-DD HH:mm:ss" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="结算时间" prop="settleTime">
-              <el-date-picker v-model="form.settleTime" type="datetime" placeholder="选择结算时间" style="width: 100%" value-format="yyyy-MM-dd HH:mm:ss" />
+              <el-date-picker v-model="form.settleTime" type="datetime" placeholder="选择结算时间" style="width: 100%" value-format="YYYY-MM-DD HH:mm:ss" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -208,10 +225,12 @@
           <el-input v-model="form.remark" type="textarea" placeholder="请输入备注内容" />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -442,7 +461,22 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.talent-order-container {
+.app-container {
+  .filter-card {
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+
+    .el-icon {
+      margin-right: 8px;
+      font-size: 16px;
+    }
+  }
+
   .statistics-row {
     .stat-card {
       text-align: center;

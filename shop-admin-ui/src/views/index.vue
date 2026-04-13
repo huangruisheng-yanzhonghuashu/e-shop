@@ -81,11 +81,11 @@
           </div>
           <span class="action-name">生成视频</span>
         </div>
-        <div class="action-item" @click="handleAction('shop')">
+        <div class="action-item" @click="handleAction('talent')">
           <div class="action-icon">
-            <el-icon><Shop /></el-icon>
+            <el-icon><User /></el-icon>
           </div>
-          <span class="action-name">店铺管理</span>
+          <span class="action-name">达人管理</span>
         </div>
         <div class="action-item" @click="handleAction('analysis')">
           <div class="action-icon">
@@ -105,7 +105,7 @@
       </template>
       <div class="activity-list">
         <div class="activity-item" v-for="(item, index) in activities" :key="index">
-          <el-icon class="activity-icon"><VideoCamera /></el-icon>
+          <el-icon class="activity-icon"><Document /></el-icon>
           <div class="activity-content">
             <div class="activity-title">{{ item.title }}</div>
             <div class="activity-meta">
@@ -122,7 +122,7 @@
 </template>
 
 <script setup name="Index">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -133,41 +133,57 @@ import {
   Box,
   Film,
   VideoPlay,
-  VideoCamera
+  VideoCamera,
+  User,
+  Document
 } from '@element-plus/icons-vue'
+import { list as listOperlog } from '@/api/monitor/operlog'
 
 const router = useRouter()
 
-// 最近动态数据
-const activities = ref([
-  {
-    title: '视频 "耳机销售视频_001" 已完成',
-    tag: '视频',
-    status: 'completed',
-    time: '4月6日 11:21'
-  },
-  {
-    title: '视频 "耳机销售视频_002" 已完成',
-    tag: '策略',
-    status: 'completed',
-    time: '4月6日 11:21'
-  },
-  {
-    title: '视频 "按摩椅销售视频_001" 生成中',
-    tag: '视频',
-    status: 'processing',
-    time: '4月6日 11:21'
+// 最近动态数据（操作日志）
+const activities = ref([])
+
+// 获取最近操作日志
+const getRecentLogs = () => {
+  listOperlog({ pageNum: 1, pageSize: 10 }).then(response => {
+    activities.value = (response.data || []).map(item => ({
+      title: item.operMsg || item.title || '系统操作',
+      tag: getTagText(item.businessType),
+      status: item.status === '0' ? 'success' : 'danger',
+      time: item.operTime
+    }))
+  })
+}
+
+// 业务类型转换
+const getTagText = (type) => {
+  const typeMap = {
+    '1': '新增',
+    '2': '修改',
+    '3': '删除',
+    '4': '授权',
+    '5': '导出',
+    '6': '导入',
+    '7': '强退',
+    '8': '生成代码',
+    '9': '清空数据'
   }
-])
+  return typeMap[type] || '操作'
+}
+
+onMounted(() => {
+  getRecentLogs()
+})
 
 // 快捷操作处理
 const handleAction = (type) => {
   const actionMap = {
-    product: '/product/selection',
+    product: '/shop/product',
     material: '/video/material',
-    generate: '/video/generate',
-    shop: '/shop/manage',
-    analysis: '/shop/analysis'
+    generate: '/video/generated',
+    talent: '/talent',
+    analysis: '/data/analysis'
   }
   
   const path = actionMap[type]

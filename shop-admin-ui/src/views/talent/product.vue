@@ -1,118 +1,135 @@
 <template>
-  <div class="talent-product-container">
-    <!-- 搜索栏 -->
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
-      <el-form-item label="达人" prop="talentId">
-        <el-select v-model="queryParams.talentId" placeholder="请选择达人" clearable filterable style="width: 180px">
-          <el-option
-            v-for="item in talentOptions"
-            :key="item.talentId"
-            :label="item.talentName"
-            :value="item.talentId"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="商品ID" prop="productId">
-        <el-input v-model="queryParams.productId" placeholder="请输入商品ID" clearable @keyup.enter.native="handleQuery" />
-      </el-form-item>
-      <el-form-item label="推广状态" prop="promoteStatus">
-        <el-select v-model="queryParams.promoteStatus" placeholder="请选择推广状态" clearable style="width: 130px">
-          <el-option label="推广中" value="0" />
-          <el-option label="已暂停" value="1" />
-          <el-option label="已结束" value="2" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
-
-    <!-- 操作按钮栏 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd" v-hasPermi="['talent:product:add']">新增选品</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate" v-hasPermi="['talent:product:edit']">修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete" v-hasPermi="['talent:product:remove']">删除</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
-
-    <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="ID" align="center" prop="id" width="60" />
-      <el-table-column label="达人" align="center" prop="talent.talentName" width="120">
-        <template slot-scope="scope">
-          <span>{{ scope.row.talent ? scope.row.talent.talentName : '-' }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="商品信息" align="left" min-width="200">
-        <template slot-scope="scope">
-          <div class="product-info">
-            <el-image 
-              v-if="scope.row.product && scope.row.product.imageUrl" 
-              :src="scope.row.product.imageUrl" 
-              class="product-image"
-              :preview-src-list="[scope.row.product.imageUrl]"
+  <div class="app-container">
+    <!-- 筛选条件 -->
+    <el-card class="filter-card">
+      <template #header>
+        <div class="card-header">
+          <el-icon><Filter /></el-icon>
+          <span>筛选条件</span>
+        </div>
+      </template>
+      <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="100px">
+        <el-form-item label="达人" prop="talentId">
+          <el-select v-model="queryParams.talentId" placeholder="请选择达人" clearable filterable style="width: 180px">
+            <el-option
+              v-for="item in talentOptions"
+              :key="item.talentId"
+              :label="item.talentName"
+              :value="item.talentId"
             />
-            <div class="product-detail">
-              <div class="product-name">{{ scope.row.product ? scope.row.product.productName : '商品ID: ' + scope.row.productId }}</div>
-              <div class="product-price" v-if="scope.row.product">原价: ¥{{ scope.row.product.currentPrice }}</div>
-            </div>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="自定义售价" align="center" prop="customPrice" width="100">
-        <template slot-scope="scope">
-          <span v-if="scope.row.customPrice">¥{{ scope.row.customPrice }}</span>
-          <span v-else class="text-muted">-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="自定义佣金" align="center" prop="customCommission" width="100">
-        <template slot-scope="scope">
-          <span v-if="scope.row.customCommission">{{ scope.row.customCommission }}%</span>
-          <span v-else class="text-muted">-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="推广状态" align="center" prop="promoteStatus" width="100">
-        <template slot-scope="scope">
-          <el-tag :type="scope.row.promoteStatus === '0' ? 'success' : scope.row.promoteStatus === '1' ? 'warning' : 'info'">
-            {{ scope.row.promoteStatus === '0' ? '推广中' : scope.row.promoteStatus === '1' ? '已暂停' : '已结束' }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="推广时间" align="center" width="180">
-        <template slot-scope="scope">
-          <div v-if="scope.row.promoteStartTime">
-            {{ parseTime(scope.row.promoteStartTime, '{y}-{m}-{d}') }}
-            <span v-if="scope.row.promoteEndTime"> ~ {{ parseTime(scope.row.promoteEndTime, '{y}-{m}-{d}') }}</span>
-          </div>
-          <span v-else class="text-muted">-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="销量" align="center" prop="salesCount" width="80" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="150">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
-        <template slot-scope="scope">
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['talent:product:edit']">修改</el-button>
-          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['talent:product:remove']">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="商品ID" prop="productId">
+          <el-input v-model="queryParams.productId" placeholder="请输入商品ID" clearable style="width: 180px" @keyup.enter="handleQuery" />
+        </el-form-item>
+        <el-form-item label="推广状态" prop="promoteStatus">
+          <el-select v-model="queryParams.promoteStatus" placeholder="请选择推广状态" clearable style="width: 130px">
+            <el-option label="推广中" value="0" />
+            <el-option label="已暂停" value="1" />
+            <el-option label="已结束" value="2" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+          <el-button type="primary" icon="Search" @click="handleQuery">筛选</el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
 
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+    <!-- 选品列表 -->
+    <el-card class="list-card">
+      <template #header>
+        <div class="card-header">
+          <span>选品列表</span>
+        </div>
+      </template>
+
+      <!-- 操作按钮栏 -->
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
+          <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['talent:product:add']">新增选品</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate" v-hasPermi="['talent:product:edit']">修改</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete" v-hasPermi="['talent:product:remove']">删除</el-button>
+        </el-col>
+        <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      </el-row>
+
+      <!-- 数据表格 -->
+      <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="ID" align="center" prop="id" width="60" />
+        <el-table-column label="达人" align="center" prop="talent.talentName" width="120">
+          <template #default="{ row }">
+            <span>{{ row.talent ? row.talent.talentName : '-' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="商品信息" align="left" min-width="200">
+          <template #default="{ row }">
+            <div class="product-info">
+              <el-image 
+                v-if="row.product && row.product.imageUrl" 
+                :src="row.product.imageUrl" 
+                class="product-image"
+                :preview-src-list="[row.product.imageUrl]"
+              />
+              <div class="product-detail">
+                <div class="product-name">{{ row.product ? row.product.productName : '商品ID: ' + row.productId }}</div>
+                <div class="product-price" v-if="row.product">原价: ¥{{ row.product.currentPrice }}</div>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="自定义售价" align="center" prop="customPrice" width="100">
+          <template #default="{ row }">
+            <span v-if="row.customPrice">¥{{ row.customPrice }}</span>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="自定义佣金" align="center" prop="customCommission" width="100">
+          <template #default="{ row }">
+            <span v-if="row.customCommission">{{ row.customCommission }}%</span>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="推广状态" align="center" prop="promoteStatus" width="100">
+          <template #default="{ row }">
+            <el-tag :type="row.promoteStatus === '0' ? 'success' : row.promoteStatus === '1' ? 'warning' : 'info'">
+              {{ row.promoteStatus === '0' ? '推广中' : row.promoteStatus === '1' ? '已暂停' : '已结束' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="推广时间" align="center" width="180">
+          <template #default="{ row }">
+            <div v-if="row.promoteStartTime">
+              {{ parseTime(row.promoteStartTime, '{y}-{m}-{d}') }}
+              <span v-if="row.promoteEndTime"> ~ {{ parseTime(row.promoteEndTime, '{y}-{m}-{d}') }}</span>
+            </div>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="销量" align="center" prop="salesCount" width="80" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="150">
+          <template #default="{ row }">
+            <span>{{ parseTime(row.createTime) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
+          <template #default="{ row }">
+            <el-button link type="primary" icon="Edit" @click="handleUpdate(row)" v-hasPermi="['talent:product:edit']">修改</el-button>
+            <el-button link type="primary" icon="Delete" @click="handleDelete(row)" v-hasPermi="['talent:product:remove']">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+    </el-card>
 
     <!-- 添加或修改选品对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="选择达人" prop="talentId">
           <el-select v-model="form.talentId" placeholder="请选择达人" style="width: 100%" filterable :disabled="form.id != null">
@@ -160,7 +177,7 @@
             range-separator="至"
             start-placeholder="开始日期"
             end-placeholder="结束日期"
-            value-format="yyyy-MM-dd"
+            value-format="YYYY-MM-DD"
             style="width: 100%"
           />
         </el-form-item>
@@ -168,10 +185,12 @@
           <el-input v-model="form.remark" type="textarea" placeholder="请输入备注内容" />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -353,7 +372,22 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.talent-product-container {
+.app-container {
+  .filter-card {
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+
+    .el-icon {
+      margin-right: 8px;
+      font-size: 16px;
+    }
+  }
+
   .product-info {
     display: flex;
     align-items: center;

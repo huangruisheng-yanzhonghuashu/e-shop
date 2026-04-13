@@ -72,6 +72,11 @@ public class TalentProduct extends BaseEntity {
     private Integer salesCount;
 
     /**
+     * 删除标志（0代表存在 2代表删除）
+     */
+    private String delFlag;
+
+    /**
      * 达人信息（非数据库字段）
      */
     private Talent talent;
@@ -153,6 +158,14 @@ public class TalentProduct extends BaseEntity {
         this.salesCount = salesCount;
     }
 
+    public String getDelFlag() {
+        return delFlag;
+    }
+
+    public void setDelFlag(String delFlag) {
+        this.delFlag = delFlag;
+    }
+
     public Talent getTalent() {
         return talent;
     }
@@ -181,6 +194,7 @@ public class TalentProduct extends BaseEntity {
                 .append("promoteStartTime", getPromoteStartTime())
                 .append("promoteEndTime", getPromoteEndTime())
                 .append("salesCount", getSalesCount())
+                .append("delFlag", getDelFlag())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
