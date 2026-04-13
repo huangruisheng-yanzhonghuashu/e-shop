@@ -163,7 +163,9 @@ UPDATE gen_table_column SET tenant_id = 1;
 -- ========================================================
 -- 第四步: 添加租户管理菜单
 -- ========================================================
-
+-- ----------------------------
+delete from sys_menu where menu_id in ('200','2000','2001','2002','2003','2004');
+delete from sys_role_menu where menu_id in ('200','2000','2001','2002','2003','2004');
 -- 添加租户管理菜单（在系统管理下）
 INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 VALUES (200, '租户管理', 1, 10, 'tenant', 'system/tenant/index', '', '', 1, 0, 'C', '0', '0', 'system:tenant:list', 'tenant', 'admin', NOW(), '', NULL, '租户管理菜单');

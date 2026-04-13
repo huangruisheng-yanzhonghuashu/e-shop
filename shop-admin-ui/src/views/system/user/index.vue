@@ -101,6 +101,15 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row v-if="isSuperAdmin && tenantOptions.length > 0">
+          <el-col :span="12">
+            <el-form-item label="所属租户" prop="tenantId">
+              <el-select v-model="form.tenantId" placeholder="请选择所属租户" clearable style="width: 100%">
+                <el-option v-for="item in tenantOptions" :key="item.tenantId" :label="item.tenantName" :value="item.tenantId" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="手机号码" prop="phonenumber">
@@ -183,6 +192,7 @@ import useAppStore from '@/store/modules/app'
 import TreePanel from "@/components/TreePanel"
 import ExcelImportDialog from "@/components/ExcelImportDialog"
 import { changeUserStatus, listUser, resetUserPwd, delUser, getUser, updateUser, addUser, deptTreeSelect } from "@/api/system/user"
+import { listAllTenant } from "@/api/system/tenant"
 
 const router = useRouter()
 const appStore = useAppStore()
@@ -204,6 +214,8 @@ const enabledDeptOptions = ref(undefined)
 const initPassword = ref(undefined)
 const postOptions = ref([])
 const roleOptions = ref([])
+const tenantOptions = ref([])
+const isSuperAdmin = ref(false)
 // 列显隐信息
 const columns = ref({
   userId: { label: '用户编号', visible: true },
@@ -384,7 +396,8 @@ function reset() {
     status: "0",
     remark: undefined,
     postIds: [],
-    roleIds: []
+    roleIds: [],
+    tenantId: undefined
   }
   proxy.resetForm("userRef")
 }
@@ -395,12 +408,27 @@ function cancel() {
   reset()
 }
 
+/** 获取租户列表 */
+function getTenantList() {
+  listAllTenant().then(response => {
+    if (response.code === 200 && response.data) {
+      tenantOptions.value = response.data
+    }
+  }).catch(() => {
+    // 非超级管理员无权限获取租户列表
+  })
+}
+
 /** 新增按钮操作 */
 function handleAdd() {
   reset()
   getUser().then(response => {
     postOptions.value = response.posts
     roleOptions.value = response.roles
+    isSuperAdmin.value = response.isSuperAdmin || false
+    if (isSuperAdmin.value) {
+      getTenantList()
+    }
     open.value = true
     title.value = "添加用户"
     form.value.password = initPassword.value
@@ -417,6 +445,10 @@ function handleUpdate(row) {
     roleOptions.value = response.roles
     form.value.postIds = response.postIds
     form.value.roleIds = response.roleIds
+    isSuperAdmin.value = response.isSuperAdmin || false
+    if (isSuperAdmin.value) {
+      getTenantList()
+    }
     open.value = true
     title.value = "修改用户"
     form.value.password = ""

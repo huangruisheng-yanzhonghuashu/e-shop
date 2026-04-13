@@ -26,6 +26,7 @@ import com.shop.common.core.page.TableDataInfo;
 import com.shop.common.enums.BusinessType;
 import com.shop.common.utils.SecurityUtils;
 import com.shop.common.utils.StringUtils;
+import com.shop.common.utils.SuperAdminUtil;
 import com.shop.common.utils.poi.ExcelUtil;
 import com.shop.system.service.ISysDeptService;
 import com.shop.system.service.ISysPostService;
@@ -113,6 +114,8 @@ public class SysUserController extends BaseController
         List<SysRole> roles = roleService.selectRoleAll();
         ajax.put("roles", SecurityUtils.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
         ajax.put("posts", postService.selectPostAll());
+        // 返回是否为超级管理员标识，用于前端控制租户选择显示
+        ajax.put("isSuperAdmin", SuperAdminUtil.isSuperAdmin());
         return ajax;
     }
 
